@@ -195,6 +195,8 @@ return [
     'history.assigned'    => 'a pris le ticket en charge',
     'history.status'      => 'a changé le statut de « :old » à « :new »',
     'history.escalated'   => 'a escaladé le ticket (:note)',
+    'history.auto_assigned' => 'a attribué le ticket à :note',
+    'history.overdue'     => 'a signalé que l’échéance est dépassée',
     'history.auto_closed' => 'a clôturé le ticket automatiquement, :days jours après sa résolution',
 
     // --- Actions du déclarant sur un ticket résolu --------------------------------------
@@ -323,6 +325,10 @@ return [
     'mail.reopened.intro'      => ':author indique que le problème persiste sur le ticket « :title ».',
     'mail.confirmed.subject'   => '[:ref] Résolution confirmée',
     'mail.confirmed.intro'     => ':author a confirmé la résolution du ticket « :title ». Le ticket est clôturé.',
+    'mail.auto_assigned.subject' => '[:ref] Ticket qui vous est attribué : :title',
+    'mail.auto_assigned.intro'   => 'Personne n’avait pris en charge le ticket « :title » : il vous a été attribué automatiquement.',
+    'mail.overdue.subject'     => '[:ref] Échéance dépassée : :title',
+    'mail.overdue.intro'       => 'Le ticket « :title » a dépassé son échéance sans être résolu.',
     'mail.auto_closed.subject' => '[:ref] Votre ticket est clôturé',
     'mail.auto_closed.intro'   => 'Sans retour de votre part depuis :days jours, le ticket « :title » a été clôturé automatiquement.',
     'mail.pwreq.subject'       => 'Mot de passe oublié : :name',

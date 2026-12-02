@@ -192,6 +192,8 @@ return [
     'history.assigned'    => 'took the ticket',
     'history.status'      => 'changed the status from “:old” to “:new”',
     'history.escalated'   => 'escalated the ticket (:note)',
+    'history.auto_assigned' => 'assigned the ticket to :note',
+    'history.overdue'     => 'flagged that the deadline has passed',
     'history.auto_closed' => 'closed the ticket automatically, :days days after it was resolved',
 
     // --- Reporter actions on a resolved ticket ------------------------------------------
@@ -320,6 +322,10 @@ return [
     'mail.reopened.intro'      => ':author reports that the problem persists on ticket “:title”.',
     'mail.confirmed.subject'   => '[:ref] Resolution confirmed',
     'mail.confirmed.intro'     => ':author confirmed the resolution of ticket “:title”. The ticket is closed.',
+    'mail.auto_assigned.subject' => '[:ref] Ticket assigned to you: :title',
+    'mail.auto_assigned.intro'   => 'Nobody had picked up ticket “:title”, so it was assigned to you automatically.',
+    'mail.overdue.subject'     => '[:ref] Deadline passed: :title',
+    'mail.overdue.intro'       => 'Ticket “:title” has passed its deadline without being resolved.',
     'mail.auto_closed.subject' => '[:ref] Your ticket is closed',
     'mail.auto_closed.intro'   => 'With no reply from you for :days days, ticket “:title” was closed automatically.',
     'mail.pwreq.subject'       => 'Forgotten password: :name',

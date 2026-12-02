@@ -174,6 +174,33 @@ final class Ticket
     }
 
     /** Tickets résolus depuis plus de $days jours, à clôturer automatiquement. */
+    /**
+     * Tickets ouverts restés sans technicien plus de $minutes, depuis leur création ou leur
+     * dernière escalade (une escalade retire le technicien). Les plus urgents d'abord.
+     */
+    public static function unassignedFor(int $minutes): array
+    {
+        return Database::query(
+            self::SELECT . " WHERE s.code IN " . self::OPEN . " AND t.technician_id IS NULL
+               AND COALESCE((SELECT MAX(h.created_at) FROM ticket_history h
+                              WHERE h.ticket_id = t.id AND h.event = 'escalated'), t.created_at)
+                   < DATE_SUB(NOW(), INTERVAL ? MINUTE)
+             ORDER BY due_at, t.id",
+            [$minutes]
+        )->fetchAll();
+    }
+
+    /** Tickets ouverts dont l'échéance est dépassée et pour lesquels aucun rappel n'est encore parti. */
+    public static function overdueWithoutReminder(): array
+    {
+        return Database::query(
+            self::SELECT . " WHERE s.code IN " . self::OPEN . "
+               AND NOW() > DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR)
+               AND NOT EXISTS (SELECT 1 FROM ticket_history h WHERE h.ticket_id = t.id AND h.event = 'overdue')
+             ORDER BY due_at, t.id"
+        )->fetchAll();
+    }
+
     public static function resolvedSince(int $days): array
     {
         return Database::query(
@@ -231,6 +258,7 @@ final class Ticket
             $newCode === 'resolved'                              => ', resolved_at = NOW()',
             $newCode === 'closed', $newCode === 'rejected'       => ', closed_at = NOW()',
             $newCode === 'in_progress' && $oldCode === 'resolved' => ', resolved_at = NULL', // réouverture
+            $newCode === 'in_progress' && $oldCode === 'new'      => ', taken_at = COALESCE(taken_at, NOW())',
             default                                              => '',
         };
 
@@ -265,6 +293,26 @@ final class Ticket
                 [$technicianId, $ticket['id']]
             );
             History::add((int) $ticket['id'], $technicianId, 'assigned');
+        });
+    }
+
+    /**
+     * Attribution automatique (scripts/auto_assign.php) : le ticket reçoit un technicien mais
+     * garde son statut ; c'est le technicien qui le prend en charge. Renvoie false si quelqu'un
+     * l'a pris entre-temps.
+     */
+    public static function assignAutomatically(array $ticket, int $technicianId, string $technicianName): bool
+    {
+        return (bool) Database::transaction(static function () use ($ticket, $technicianId, $technicianName): bool {
+            $updated = Database::query(
+                'UPDATE tickets SET technician_id = ? WHERE id = ? AND technician_id IS NULL',
+                [$technicianId, $ticket['id']]
+            )->rowCount();
+            if ($updated === 0) {
+                return false;
+            }
+            History::add((int) $ticket['id'], null, 'auto_assigned', null, null, $technicianName);
+            return true;
         });
     }
 
@@ -317,7 +365,7 @@ final class Ticket
     {
         return self::canHandle($ticket, $user)
             && self::isOpen($ticket)
-            && (int) $ticket['technician_id'] !== (int) $user['id'];
+            && ((int) $ticket['technician_id'] !== (int) $user['id'] || $ticket['status_code'] === 'new');
     }
 
     /** Seul le technicien en charge (ou un administrateur) fait avancer un ticket affecté. */
