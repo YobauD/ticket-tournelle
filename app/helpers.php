@@ -9,6 +9,22 @@ use App\Core\Csrf;
 use App\Core\Lang;
 
 /**
+ * Logotype « Ticket’Tournelle » : le nom en texte, seule l'apostrophe est en couleur.
+ * Dans les pages, la couleur vient de la classe .brand-apos (la CSP interdit les styles en
+ * ligne) ; dans les e-mails, on passe un style en ligne, seul moyen d'y mettre de la couleur.
+ */
+function brand_html(string $apostropheStyle = ''): string
+{
+    $name  = (string) Config::get('app.name');
+    $parts = preg_split("/['’]/u", $name, 2);
+    if ($parts === false || count($parts) !== 2) {
+        return e($name);
+    }
+    $attribute = $apostropheStyle === '' ? ' class="brand-apos"' : ' style="' . e($apostropheStyle) . '"';
+    return e($parts[0]) . '<span' . $attribute . '>’</span>' . e($parts[1]);
+}
+
+/**
  * Échappe une valeur avant de l'afficher dans du HTML (protection XSS).
  * À utiliser sur TOUTE donnée affichée : <?= e($ticket['title']) ?>
  */

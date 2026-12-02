@@ -613,4 +613,5 @@ return [
     'ticket.step.in_progress' => 'In progress',
     'ticket.step.resolved' => 'Fixed',
     'ticket.step.closed' => 'Closed',
+    'splash.hello' => 'Hello, :name',
 ];

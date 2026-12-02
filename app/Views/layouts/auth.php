@@ -23,10 +23,7 @@ use App\Core\View;
 <header class="auth-lang"><?= View::render('partials/lang') ?></header>
 
 <main class="auth-shell">
-    <a class="brand brand-large" href="<?= e(url('/')) ?>">
-        <img src="<?= e(url('/assets/img/logo.svg')) ?>" alt="" width="40" height="40">
-        <span><?= e(Config::get('app.name')) ?></span>
-    </a>
+    <a class="brand brand-large" href="<?= e(url('/')) ?>"><span class="brand-word"><?= brand_html() ?></span></a>
     <?= $content ?>
     <p class="auth-foot"><?= e(t('app.school')) ?><br><a href="<?= e(url('/privacy')) ?>"><?= e(t('privacy.link')) ?></a></p>
 </main>
