@@ -45,6 +45,7 @@ final class AuthController extends Controller
             // La personne a retrouvé son mot de passe : sa demande éventuelle n'a plus d'objet,
             // et un administrateur ne doit pas lui imposer un mot de passe provisoire inutile
             PasswordRequest::closeFor((int) Auth::id(), 'cancelled', null);
+            Session::set('splash', true); // écran d'accueil sur la première page affichée
             $this->redirect('/');
         }
 

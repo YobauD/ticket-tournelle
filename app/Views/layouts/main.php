@@ -8,6 +8,7 @@
 use App\Core\Auth;
 use App\Core\Config;
 use App\Core\Lang;
+use App\Core\Session;
 use App\Core\View;
 use App\Models\PasswordRequest;
 
@@ -56,10 +57,7 @@ $menu = [
 
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="brand" href="<?= e(url('/')) ?>">
-            <img src="<?= e(url('/assets/img/logo.svg')) ?>" alt="" width="28" height="28">
-            <span><?= e(Config::get('app.name')) ?></span>
-        </a>
+        <a class="brand" href="<?= e(url('/')) ?>"><span class="brand-word"><?= brand_html() ?></span></a>
 
         <button class="nav-toggle" type="button" data-nav-toggle aria-controls="main-nav" aria-expanded="false">
             <?= e(t('nav.menu')) ?>
@@ -129,5 +127,9 @@ $menu = [
 <?php if ($user !== null): ?>
     <?= View::render('partials/chatbot') ?>
 <?php endif; ?>
+<?php if ($user !== null && Session::get('splash') === true) {
+    Session::forget('splash');
+    echo View::render('partials/splash', ['firstName' => (string) $user['first_name']]);
+} ?>
 </body>
 </html>

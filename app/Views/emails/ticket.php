@@ -16,7 +16,7 @@ $tr = static fn (string $key): string => Lang::get($key, [], $locale);
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:8px;">
     <tr>
         <td style="padding:16px 24px;background:#3730A3;border-radius:8px 8px 0 0;color:#FFFFFF;font-size:16px;font-weight:bold;">
-            <?= e(Config::get('app.name')) ?>
+            <?= brand_html('color:#C7CBFF') ?>
         </td>
     </tr>
     <tr>

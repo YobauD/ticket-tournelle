@@ -78,7 +78,10 @@ a:hover { color: var(--brand-dark); }
 .topbar-menu { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1.5rem; }
 
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); font-weight: 700; font-size: 1.1875rem; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
-.brand-large { font-size: 1.375rem; }
+.brand-large { font-size: 1.75rem; }
+/* Logotype : le nom seul, l'apostrophe en couleur */
+.brand-word { letter-spacing: -0.035em; }
+.brand-apos { color: var(--brand); }
 
 .nav { display: flex; gap: 1.25rem; align-self: stretch; }
 .nav a {
@@ -704,3 +707,36 @@ html:not(.js) .topbar-inner { flex-wrap: wrap; }
     .btn, .nav a, .tabs a { transition: background-color 0.12s, color 0.12s, border-color 0.12s; }
 }
 .progress + .row-meta { margin-top: 0.375rem; }
+
+
+/* =====================================================================
+   Écran d'accueil après la connexion
+   Affiché une fois, sans script : le nom, l'apostrophe qui se pose, les quatre
+   étapes qui se remplissent, puis tout s'efface seul. Les clics passent au travers.
+   ===================================================================== */
+.splash {
+    position: fixed; inset: 0; z-index: 1000;
+    display: grid; place-items: center;
+    background: var(--surface);
+    pointer-events: none;
+    animation: splash-out 0.4s ease-in 1.3s forwards;
+}
+.splash-inner { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+.splash-word {
+    margin: 0; font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 700; letter-spacing: -0.035em; color: var(--ink);
+    animation: splash-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.splash-word .brand-apos { display: inline-block; animation: splash-apos 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+.splash-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(18rem, 60vw); }
+.splash-steps span { height: 6px; border-radius: 999px; animation: splash-step 0.25s ease-out both; }
+.splash-steps span:nth-child(1) { animation-delay: 0.45s; }
+.splash-steps span:nth-child(2) { animation-delay: 0.6s; }
+.splash-steps span:nth-child(3) { animation-delay: 0.75s; }
+.splash-steps span:nth-child(4) { animation-delay: 0.9s; }
+.splash-hello { margin: 0; font-size: 1.0625rem; color: var(--muted); animation: splash-in 0.5s ease-out 0.6s both; }
+@keyframes splash-in   { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes splash-apos { from { opacity: 0; transform: translateY(-14px) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes splash-step { from { background: var(--line); } to { background: var(--brand); } }
+@keyframes splash-out  { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+@media print { .splash { display: none; } }
