@@ -21,9 +21,10 @@ use App\Controllers\StatsController;
 use App\Controllers\TechnicianController;
 use App\Controllers\TicketController;
 
-const ALL   = ['user', 'technician', 'admin', 'superadmin'];
+const ALL   = ['user', 'direction', 'technician', 'admin', 'superadmin'];
 const STAFF = ['technician', 'admin', 'superadmin'];
 const ADMIN = ['admin', 'superadmin'];   // ce que chacun peut faire sur les comptes : App\Services\AccountPolicy
+const STATS = ['direction', 'admin', 'superadmin'];   // Direction : statistiques en lecture, sans droit d'administration
 
 return [
     // --- Authentification et langue --------------------------------------
@@ -87,6 +88,5 @@ return [
     ['GET',  '/admin/logs',            [AuditController::class, 'index'],              ADMIN],
 
     // --- Pilotage ------------------------------------------------------------
-    // Pour ouvrir les statistiques à un rôle « Direction », l'ajouter ici
-    ['GET',  '/stats',                 [StatsController::class, 'index'],              ADMIN],
+    ['GET',  '/stats',                 [StatsController::class, 'index'],              STATS],
 ];

@@ -275,7 +275,7 @@ return [
     'admin.error.role'        => 'Choose a role.',
     'admin.error.role_forbidden' => 'Only the super administrator can assign the Administrator role.',
     'admin.error.forbidden'   => 'Action refused: this account is managed by a higher permission level. The attempt has been logged.',
-    'admin.rights_admin'      => 'You manage the accounts of teachers, staff and technicians. Administrators are managed by the super administrator.',
+    'admin.rights_admin'      => 'You manage the accounts of teachers, staff, management and technicians. Administrators are managed by the super administrator.',
     'admin.rights_superadmin' => 'As super administrator, you also manage administrators. Super administrator accounts are managed on the server.',
     'admin.lock.self'         => 'Your account: password in “My account”',
     'admin.lock.superadmin'   => 'Managed by the super administrator',

@@ -278,7 +278,7 @@ return [
     'admin.error.role'        => 'Choisissez un rôle.',
     'admin.error.role_forbidden' => 'Seul le superadministrateur peut attribuer le rôle Administrateur.',
     'admin.error.forbidden'   => 'Action refusée : ce compte est géré par un niveau d’habilitation supérieur. La tentative est inscrite au journal.',
-    'admin.rights_admin'      => 'Vous gérez les comptes des enseignants, des personnels et des techniciens. Les administrateurs sont gérés par le superadministrateur.',
+    'admin.rights_admin'      => 'Vous gérez les comptes des enseignants, des personnels, de la direction et des techniciens. Les administrateurs sont gérés par le superadministrateur.',
     'admin.rights_superadmin' => 'En tant que superadministrateur, vous gérez aussi les administrateurs. Les comptes superadministrateurs se gèrent sur le serveur.',
     'admin.lock.self'         => 'Votre compte : mot de passe dans « Mon compte »',
     'admin.lock.superadmin'   => 'Géré par le superadministrateur',

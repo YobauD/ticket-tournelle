@@ -42,6 +42,7 @@ ticket-tournelle/
 │                           migration_securite.sql (renforcement de la connexion, pour une base existante),
 │                           migration_superadmin.sql (ajout du rôle à une base existante),
 │                           migration_rgpd.sql (date de désactivation des comptes, pour une base existante),
+│                           migration_role_direction.sql (rôle Direction, pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, purge.php (RGPD), backup.sh, test_assistant.php,
 │                           superadmin.php (création et secours du superadministrateur)
@@ -153,7 +154,7 @@ et son adresse.
 | `tech2` | Technicien N2 | Référent numérique |
 | `prof` | Utilisateur (français) | Professeur |
 | `teacher` | Utilisateur (anglais) | Professeur |
-| `direction` | Utilisateur | Direction |
+| `direction` | Direction | Direction |
 
 ### 6. Tâches planifiées
 
@@ -176,18 +177,21 @@ Avec `'mail' => ['driver' => 'log']`, les e-mails ne partent pas : ils sont écr
 
 ## Rôles et droits
 
-| Action | Utilisateur | Technicien | Administrateur | Superadministrateur |
-|---|:-:|:-:|:-:|:-:|
-| Déclarer un incident, suivre ses tickets | oui | oui | oui | oui |
-| Confirmer ou contester la résolution de son ticket | oui | oui | oui | oui |
-| Voir tous les tickets, file d'attente | non | oui | oui | oui |
-| Prendre en charge, changer le statut, escalader | non | selon son niveau | oui | oui |
-| Gérer les comptes des enseignants, personnels et techniciens | non | non | oui | oui |
-| Créer, modifier, désactiver un administrateur ; réinitialiser son mot de passe | non | non | **non** | oui |
-| Gérer un compte superadministrateur | non | non | non | non : sur le serveur |
-| Gérer les catégories, les lieux (validation, fusion) et les fonctions | non | non | oui | oui |
-| Consulter le journal d'audit | non | non | oui | oui |
-| Tableau de bord statistique | non | non | oui | oui |
+| Action | Utilisateur | Direction | Technicien | Administrateur | Superadministrateur |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Déclarer un incident, suivre ses tickets | oui | oui | oui | oui | oui |
+| Confirmer ou contester la résolution de son ticket | oui | oui | oui | oui | oui |
+| Tableau de bord statistique | non | **oui** | non | oui | oui |
+| Voir tous les tickets, file d'attente | non | non | oui | oui | oui |
+| Prendre en charge, changer le statut, escalader | non | non | selon son niveau | oui | oui |
+| Gérer les comptes des enseignants, personnels, direction et techniciens | non | non | non | oui | oui |
+| Créer, modifier, désactiver un administrateur ; réinitialiser son mot de passe | non | non | non | **non** | oui |
+| Gérer un compte superadministrateur | non | non | non | non | non : sur le serveur |
+| Gérer les catégories, les lieux (validation, fusion) et les fonctions | non | non | non | oui | oui |
+| Consulter le journal d'audit | non | non | non | oui | oui |
+
+Le rôle **Direction** sert au pilotage : il donne les statistiques en lecture, sans aucun droit
+d'administration, sans la file d'attente et sans accès aux tickets des autres.
 
 Un technicien de niveau N ne traite que les tickets de niveau de support inférieur ou égal à N.
 
@@ -244,8 +248,8 @@ adresses ont la même partie avant le @, le numéro du compte est ajouté (`dupo
 Le **rôle** fixe ce qu'une personne peut faire sur le portail ; la **fonction** dit ce qu'elle
 fait au lycée : Professeur, Direction, Vie scolaire, Administration et gestion, Documentaliste,
 Agent technique, Référent numérique. Les deux sont indépendants : la proviseure a la fonction
-« Direction » et le rôle Utilisateur, elle déclare et suit ses tickets comme tout le monde. La
-fonction ne donne aucun droit ; le serveur ne regarde que le rôle.
+« Direction » ; pour consulter les statistiques, un administrateur lui donne aussi le rôle
+Direction. La fonction ne donne aucun droit ; le serveur ne regarde que le rôle.
 
 La fonction s'affiche sous le nom dans la barre supérieure, dans « Mon compte », à côté du
 déclarant sur un ticket et dans la file d'attente : le technicien sait à qui il a affaire.
@@ -528,8 +532,6 @@ Les durées sont en heures calendaires, nuits et week-ends compris.
 
 ## Pistes d'évolution
 
-- Accès en lecture seule aux statistiques pour la Direction : un rôle dédié (une ligne à changer
-  dans `config/routes.php`), pas une fonction, puisqu'une fonction ne donne aucun droit.
 - Délais calculés en heures ouvrées, comme l'indique le cahier des charges.
 - Double authentification pour les comptes administrateurs et techniciens.
 - Saisie d'un ticket « pour le compte de » un autre personnel.

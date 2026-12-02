@@ -121,7 +121,9 @@ final class User
 
     public static function roles(): array
     {
-        return Database::query('SELECT * FROM roles ORDER BY id')->fetchAll();
+        return Database::query(
+            "SELECT * FROM roles ORDER BY FIELD(code, 'user', 'direction', 'technician', 'admin', 'superadmin'), id"
+        )->fetchAll();
     }
 
     /** Crée un compte avec un mot de passe provisoire, à changer à la première connexion. */

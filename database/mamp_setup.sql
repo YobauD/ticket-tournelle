@@ -64,9 +64,17 @@ SELECT r.id, d.username, d.last_name, d.first_name,
         UNION ALL SELECT 'technician', 'tech2',     'Leroy',   'Sophie', 2,    'fr'
         UNION ALL SELECT 'user',       'prof',      'Dupont',  'Marie',  NULL, 'fr'
         UNION ALL SELECT 'user',       'teacher',   'Smith',   'John',   NULL, 'en'
-        UNION ALL SELECT 'user',       'direction', 'Lambert', 'Sophie', NULL, 'fr'
+        UNION ALL SELECT 'direction',  'direction', 'Lambert', 'Sophie', NULL, 'fr'
        ) d
   JOIN roles r ON r.code = d.role;
+
+-- Le compte de démonstration « direction » reçoit le rôle Direction s'il avait été créé
+-- avant l'ajout de ce rôle (rôle Utilisateur). Sans effet si le rôle n'existe pas encore.
+UPDATE users
+   SET role_id = (SELECT id FROM roles WHERE code = 'direction')
+ WHERE username = 'direction'
+   AND role_id = (SELECT id FROM roles WHERE code = 'user')
+   AND EXISTS (SELECT 1 FROM roles WHERE code = 'direction');
 
 -- ---------------------------------------------------------------------
 --  4. Fonction de chaque compte de démonstration (seulement si elle n'est pas

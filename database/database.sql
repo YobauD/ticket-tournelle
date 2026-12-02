@@ -309,7 +309,8 @@ INSERT INTO roles (code, label_fr, label_en) VALUES
     ('user',       'Utilisateur',    'User'),
     ('technician', 'Technicien',     'Technician'),
     ('admin',      'Administrateur', 'Administrator'),
-    ('superadmin', 'Superadministrateur', 'Super administrator');
+    ('superadmin', 'Superadministrateur', 'Super administrator'),
+    ('direction',  'Direction',      'Management');   -- déclare des tickets et consulte les statistiques
 
 INSERT INTO status (code, label_fr, label_en, sort_order, is_final) VALUES
     ('new',         'Nouveau',    'New',         1, 0),
