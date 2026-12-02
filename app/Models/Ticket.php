@@ -48,7 +48,7 @@ final class Ticket
                u.email AS user_email, u.lang AS user_lang,
                ujt.label_fr AS user_title_fr, ujt.label_en AS user_title_en,
                tech.first_name AS tech_first_name, tech.last_name AS tech_last_name,
-               tech.email AS tech_email, tech.lang AS tech_lang,
+               tech.email AS tech_email, tech.lang AS tech_lang, tech.is_active AS tech_active,
                DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR) AS due_at,
                (s.code IN ' . self::OPEN . '
                 AND NOW() > DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR)) AS is_overdue
@@ -314,6 +314,44 @@ final class Ticket
             History::add((int) $ticket['id'], null, 'auto_assigned', null, null, $technicianName);
             return true;
         });
+    }
+
+    /**
+     * Remet dans la file d'attente les tickets ouverts dont le technicien ne peut plus s'occuper :
+     * compte désactivé, rôle retiré, ou niveau devenu inférieur à celui du ticket.
+     * $technicianId null = tous les techniciens ; $actorId null = le système.
+     * Le statut ne change pas ; renvoie le nombre de tickets remis dans la file.
+     */
+    public static function releaseUnhandled(?int $technicianId, ?int $actorId): int
+    {
+        $rows = Database::query(
+            "SELECT t.id, t.technician_id, u.first_name, u.last_name
+               FROM tickets t
+               JOIN status s ON s.id = t.status_id
+               JOIN users  u ON u.id = t.technician_id
+               JOIN roles  r ON r.id = u.role_id
+              WHERE s.code IN " . self::OPEN . "
+                AND (? IS NULL OR t.technician_id = ?)
+                AND (u.is_active = 0
+                     OR r.code NOT IN ('technician', 'admin', 'superadmin')
+                     OR (r.code = 'technician' AND (u.tech_level IS NULL OR u.tech_level < t.support_level)))",
+            [$technicianId, $technicianId]
+        )->fetchAll();
+
+        $released = 0;
+        foreach ($rows as $row) {
+            Database::transaction(static function () use ($row, $actorId, &$released): void {
+                $updated = Database::query(
+                    'UPDATE tickets SET technician_id = NULL WHERE id = ? AND technician_id = ?',
+                    [$row['id'], $row['technician_id']]
+                )->rowCount();
+                if ($updated > 0) {
+                    History::add((int) $row['id'], $actorId, 'released', null, null, person($row));
+                    $released++;
+                }
+            });
+        }
+        return $released;
     }
 
     /** Escalade vers un niveau de support supérieur : le ticket redevient « à prendre » pour ce niveau. */

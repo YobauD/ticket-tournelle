@@ -34,10 +34,10 @@ final class Notifier
     }
 
     /** À la boîte partagée de l'équipe support, à chaque nouveau ticket. */
-    /** Échéance dépassée : prévient le technicien affecté, ou l'équipe s'il n'y en a pas. */
+    /** Échéance dépassée : prévient le technicien affecté (compte actif), sinon l'équipe. */
     public static function overdue(array $ticket): void
     {
-        if ($ticket['technician_id'] !== null && ($ticket['tech_email'] ?? '') !== '') {
+        if ($ticket['technician_id'] !== null && (int) ($ticket['tech_active'] ?? 0) === 1 && ($ticket['tech_email'] ?? '') !== '') {
             self::send($ticket['tech_email'], $ticket['tech_lang'], 'overdue', $ticket, null);
             return;
         }

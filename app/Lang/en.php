@@ -193,6 +193,7 @@ return [
     'history.status'      => 'changed the status from “:old” to “:new”',
     'history.escalated'   => 'escalated the ticket (:note)',
     'history.auto_assigned' => 'assigned the ticket to :note',
+    'history.released'    => 'put the ticket back in the queue: :note can no longer handle it',
     'history.overdue'     => 'flagged that the deadline has passed',
     'history.auto_closed' => 'closed the ticket automatically, :days days after it was resolved',
 
@@ -255,6 +256,7 @@ return [
     'admin.reset_submit' => 'Generate the password',
     'admin.user_created' => 'Account :username is created. Temporary password: :password — give it in person, it will not be shown again.',
     'admin.user_updated'      => ':name’s account is updated.',
+    'admin.tickets_released' => ':count ticket(s) from this account went back to the queue.',
     'admin.password_reset' => 'New temporary password for :name: :password — give it in person, it will not be shown again. Their open sessions are closed.',
     'admin.identity_hint' => 'The person will sign in with the new username; their password, e-mail address and tickets do not change. Let them know.',
     'admin.identity_updated'  => ':name’s account is updated: username :username.',

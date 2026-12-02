@@ -12,6 +12,7 @@ use App\Core\View;
 use App\Models\JobTitle;
 use App\Models\Log;
 use App\Models\PasswordRequest;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Services\AccountPolicy;
 
@@ -148,7 +149,13 @@ final class AdminController extends Controller
             Log::write($active ? 'user_enabled' : 'user_disabled', 'user:' . $id);
         }
 
-        Session::flash('success', t('admin.user_updated', ['name' => person($user)]));
+        // Ses tickets ouverts qu'il ne peut plus traiter reviennent dans la file d'attente
+        $released = Ticket::releaseUnhandled($id, Auth::id());
+        $message  = t('admin.user_updated', ['name' => person($user)]);
+        if ($released > 0) {
+            $message .= ' ' . t('admin.tickets_released', ['count' => $released]);
+        }
+        Session::flash('success', $message);
         $this->redirect('/admin/users');
     }
 

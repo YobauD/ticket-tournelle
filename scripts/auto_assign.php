@@ -30,6 +30,8 @@ if ($minutes <= 0) {
     exit(0);
 }
 
+// D'abord, les tickets restés sur un compte qui ne peut plus les traiter reviennent dans la file
+$released = Ticket::releaseUnhandled(null, null);
 $assigned = 0;
 $waiting  = 0;
 
@@ -45,4 +47,4 @@ foreach (Ticket::unassignedFor($minutes) as $ticket) {
     }
 }
 
-echo date('Y-m-d H:i:s') . " - $assigned ticket(s) attribué(s) automatiquement, $waiting sans technicien disponible\n";
+echo date('Y-m-d H:i:s') . " - $released ticket(s) remis dans la file, $assigned attribué(s) automatiquement, $waiting sans technicien disponible\n";
