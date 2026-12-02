@@ -35,9 +35,9 @@ $active = match (true) {
 
 // Entrées du menu : [chemin, clé de traduction, rôles qui la voient]
 $menu = [
-    ['/tickets',     'nav.my_tickets', ['user', 'technician', 'admin', 'superadmin']],
+    ['/tickets',     'nav.my_tickets', ['user', 'direction', 'technician', 'admin', 'superadmin']],
     ['/queue',       'nav.queue',      ['technician', 'admin', 'superadmin']],
-    ['/stats',       'nav.stats',      ['admin', 'superadmin']],
+    ['/stats',       'nav.stats',      ['direction', 'admin', 'superadmin']],
     ['/admin/users', 'nav.admin',      ['admin', 'superadmin']],
 ];
 ?>

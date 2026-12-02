@@ -9,7 +9,9 @@ use App\Models\User;
  * Règles d'habilitation sur les comptes (contrainte C5 : gestion des comptes
  * administrateurs selon les recommandations en vigueur, principe du moindre privilège).
  *
- *  - Un administrateur gère les enseignants, personnels et techniciens.
+ *  - Un administrateur gère les enseignants, personnels, comptes Direction et techniciens.
+ *  - Direction : déclare des tickets et consulte les statistiques, sans aucun droit
+ *    d'administration ni accès à la file d'attente.
  *  - Seul le superadministrateur crée, modifie, désactive un administrateur ou
  *    réinitialise son mot de passe.
  *  - Un compte superadministrateur ne se gère jamais depuis le site : il est créé ou
@@ -28,8 +30,8 @@ final class AccountPolicy
     public static function assignableRoles(array $actor): array
     {
         return match ($actor['role_code']) {
-            'superadmin' => ['user', 'technician', 'admin'],
-            'admin'      => ['user', 'technician'],
+            'superadmin' => ['user', 'direction', 'technician', 'admin'],
+            'admin'      => ['user', 'direction', 'technician'],
             default      => [],
         };
     }
@@ -51,7 +53,7 @@ final class AccountPolicy
         return match ($target['role_code']) {
             'superadmin'          => false,
             'admin'               => $actor['role_code'] === 'superadmin',
-            'user', 'technician'  => User::hasAdminRights($actor),
+            'user', 'direction', 'technician' => User::hasAdminRights($actor),
             default               => false,
         };
     }

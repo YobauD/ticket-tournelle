@@ -87,7 +87,7 @@ $current = array_search($status === 'pending' ? 'in_progress' : $status, $steps,
                         <li class="message <?= (int) $row['is_internal'] === 1 ? 'is-internal' : '' ?>">
                             <p class="message-head">
                                 <strong><?= e(person($row)) ?></strong>
-                                <?php if ($row['role_code'] !== 'user'): ?><span class="tag"><?= e(t('role.support')) ?></span><?php endif; ?>
+                                <?php if (in_array($row['role_code'], ['technician', 'admin', 'superadmin'], true)): ?><span class="tag"><?= e(t('role.support')) ?></span><?php endif; ?>
                                 <?php if ((int) $row['is_internal'] === 1): ?><span class="tag tag-internal"><?= e(t('comment.internal')) ?></span><?php endif; ?>
                                 <time datetime="<?= e($row['created_at']) ?>"><?= e(dt($row['created_at'])) ?></time>
                             </p>
