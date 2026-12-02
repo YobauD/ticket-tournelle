@@ -112,6 +112,26 @@ final class User
     }
 
     /** Comptes actifs ayant les droits d'administration (destinataires des demandes de mot de passe). */
+    /**
+     * Technicien actif le moins chargé (tickets ouverts qui lui sont affectés) dont le niveau
+     * couvre $level ; à égalité, le plus ancien compte. null s'il n'y en a aucun.
+     */
+    public static function leastBusyTechnician(int $level): ?array
+    {
+        return Database::query(
+            "SELECT u.id, u.first_name, u.last_name, COUNT(t.id) AS open_tickets
+               FROM users u
+               JOIN roles r ON r.id = u.role_id
+               LEFT JOIN tickets t ON t.technician_id = u.id
+                     AND t.status_id IN (SELECT id FROM status WHERE code IN ('new', 'in_progress', 'pending'))
+              WHERE r.code = 'technician' AND u.is_active = 1 AND u.tech_level >= ?
+              GROUP BY u.id, u.first_name, u.last_name
+              ORDER BY open_tickets, u.id
+              LIMIT 1",
+            [$level]
+        )->fetch() ?: null;
+    }
+
     public static function activeAdmins(): array
     {
         return Database::query(

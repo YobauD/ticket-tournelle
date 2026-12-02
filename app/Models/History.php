@@ -27,7 +27,7 @@ final class History
     }
 
     /**
-     * @param string   $event  created | status | assigned | escalated | auto_closed
+     * @param string   $event  created | status | assigned | auto_assigned | released | escalated | overdue | auto_closed
      * @param int|null $userId null = action automatique du système
      */
     public static function add(

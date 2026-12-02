@@ -43,7 +43,8 @@ ticket-tournelle/
 │                           migration_superadmin.sql (ajout du rôle à une base existante),
 │                           migration_rgpd.sql (date de désactivation des comptes, pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
-├── scripts/                seed.php, auto_close.php, purge.php (RGPD), backup.sh, test_assistant.php,
+├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
+│                           backup.sh, test_assistant.php,
 │                           superadmin.php (création et secours du superadministrateur)
 └── storage/                uploads/ (pièces jointes), logs/ — hors racine web
 ```
@@ -159,6 +160,8 @@ et son adresse.
 
 ```
 # /etc/cron.d/ticket-tournelle
+*/15 * * * * www-data php /var/www/ticket-tournelle/scripts/auto_assign.php >> /var/www/ticket-tournelle/storage/logs/cron.log 2>&1
+*/15 * * * * www-data php /var/www/ticket-tournelle/scripts/overdue_reminder.php >> /var/www/ticket-tournelle/storage/logs/cron.log 2>&1
 0 6 * * * www-data php /var/www/ticket-tournelle/scripts/auto_close.php >> /var/www/ticket-tournelle/storage/logs/cron.log 2>&1
 0 3 * * * www-data php /var/www/ticket-tournelle/scripts/purge.php >> /var/www/ticket-tournelle/storage/logs/cron.log 2>&1
 0 2 * * * root /var/www/ticket-tournelle/scripts/backup.sh >> /var/log/ticket-tournelle-backup.log 2>&1
@@ -334,6 +337,8 @@ Rejeté       Résolu ──► Clôturé
 ```
 
 - **Nouveau → En cours** : un technicien prend le ticket en charge.
+- **Attribution automatique** : un ticket resté sans technicien plus de 60 minutes (réglage `tickets.auto_assign_minutes`, 0 pour désactiver) est attribué par `auto_assign.php` au technicien actif le moins chargé dont le niveau convient. Il reste « Nouveau » jusqu'à ce que ce technicien le prenne en charge.
+- **Échéance dépassée** : `overdue_reminder.php` envoie un seul rappel, au technicien affecté ou, à défaut, à l'adresse de l'équipe.
 - **En attente** : le technicien pose une question ; la réponse du déclarant remet le ticket « En cours ».
 - **Résolu → Clôturé** : le déclarant confirme, ou le script `auto_close.php` clôture après 7 jours.
 - **Résolu → En cours** : le déclarant indique que le problème persiste.

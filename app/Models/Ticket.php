@@ -48,7 +48,7 @@ final class Ticket
                u.email AS user_email, u.lang AS user_lang,
                ujt.label_fr AS user_title_fr, ujt.label_en AS user_title_en,
                tech.first_name AS tech_first_name, tech.last_name AS tech_last_name,
-               tech.email AS tech_email, tech.lang AS tech_lang,
+               tech.email AS tech_email, tech.lang AS tech_lang, tech.is_active AS tech_active,
                DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR) AS due_at,
                (s.code IN ' . self::OPEN . '
                 AND NOW() > DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR)) AS is_overdue
@@ -174,6 +174,33 @@ final class Ticket
     }
 
     /** Tickets résolus depuis plus de $days jours, à clôturer automatiquement. */
+    /**
+     * Tickets ouverts restés sans technicien plus de $minutes, depuis leur création ou leur
+     * dernière escalade (une escalade retire le technicien). Les plus urgents d'abord.
+     */
+    public static function unassignedFor(int $minutes): array
+    {
+        return Database::query(
+            self::SELECT . " WHERE s.code IN " . self::OPEN . " AND t.technician_id IS NULL
+               AND COALESCE((SELECT MAX(h.created_at) FROM ticket_history h
+                              WHERE h.ticket_id = t.id AND h.event = 'escalated'), t.created_at)
+                   < DATE_SUB(NOW(), INTERVAL ? MINUTE)
+             ORDER BY due_at, t.id",
+            [$minutes]
+        )->fetchAll();
+    }
+
+    /** Tickets ouverts dont l'échéance est dépassée et pour lesquels aucun rappel n'est encore parti. */
+    public static function overdueWithoutReminder(): array
+    {
+        return Database::query(
+            self::SELECT . " WHERE s.code IN " . self::OPEN . "
+               AND NOW() > DATE_ADD(t.created_at, INTERVAL p.sla_resolution_h HOUR)
+               AND NOT EXISTS (SELECT 1 FROM ticket_history h WHERE h.ticket_id = t.id AND h.event = 'overdue')
+             ORDER BY due_at, t.id"
+        )->fetchAll();
+    }
+
     public static function resolvedSince(int $days): array
     {
         return Database::query(
@@ -231,6 +258,7 @@ final class Ticket
             $newCode === 'resolved'                              => ', resolved_at = NOW()',
             $newCode === 'closed', $newCode === 'rejected'       => ', closed_at = NOW()',
             $newCode === 'in_progress' && $oldCode === 'resolved' => ', resolved_at = NULL', // réouverture
+            $newCode === 'in_progress' && $oldCode === 'new'      => ', taken_at = COALESCE(taken_at, NOW())',
             default                                              => '',
         };
 
@@ -266,6 +294,64 @@ final class Ticket
             );
             History::add((int) $ticket['id'], $technicianId, 'assigned');
         });
+    }
+
+    /**
+     * Attribution automatique (scripts/auto_assign.php) : le ticket reçoit un technicien mais
+     * garde son statut ; c'est le technicien qui le prend en charge. Renvoie false si quelqu'un
+     * l'a pris entre-temps.
+     */
+    public static function assignAutomatically(array $ticket, int $technicianId, string $technicianName): bool
+    {
+        return (bool) Database::transaction(static function () use ($ticket, $technicianId, $technicianName): bool {
+            $updated = Database::query(
+                'UPDATE tickets SET technician_id = ? WHERE id = ? AND technician_id IS NULL',
+                [$technicianId, $ticket['id']]
+            )->rowCount();
+            if ($updated === 0) {
+                return false;
+            }
+            History::add((int) $ticket['id'], null, 'auto_assigned', null, null, $technicianName);
+            return true;
+        });
+    }
+
+    /**
+     * Remet dans la file d'attente les tickets ouverts dont le technicien ne peut plus s'occuper :
+     * compte désactivé, rôle retiré, ou niveau devenu inférieur à celui du ticket.
+     * $technicianId null = tous les techniciens ; $actorId null = le système.
+     * Le statut ne change pas ; renvoie le nombre de tickets remis dans la file.
+     */
+    public static function releaseUnhandled(?int $technicianId, ?int $actorId): int
+    {
+        $rows = Database::query(
+            "SELECT t.id, t.technician_id, u.first_name, u.last_name
+               FROM tickets t
+               JOIN status s ON s.id = t.status_id
+               JOIN users  u ON u.id = t.technician_id
+               JOIN roles  r ON r.id = u.role_id
+              WHERE s.code IN " . self::OPEN . "
+                AND (? IS NULL OR t.technician_id = ?)
+                AND (u.is_active = 0
+                     OR r.code NOT IN ('technician', 'admin', 'superadmin')
+                     OR (r.code = 'technician' AND (u.tech_level IS NULL OR u.tech_level < t.support_level)))",
+            [$technicianId, $technicianId]
+        )->fetchAll();
+
+        $released = 0;
+        foreach ($rows as $row) {
+            Database::transaction(static function () use ($row, $actorId, &$released): void {
+                $updated = Database::query(
+                    'UPDATE tickets SET technician_id = NULL WHERE id = ? AND technician_id = ?',
+                    [$row['id'], $row['technician_id']]
+                )->rowCount();
+                if ($updated > 0) {
+                    History::add((int) $row['id'], $actorId, 'released', null, null, person($row));
+                    $released++;
+                }
+            });
+        }
+        return $released;
     }
 
     /** Escalade vers un niveau de support supérieur : le ticket redevient « à prendre » pour ce niveau. */
@@ -317,7 +403,7 @@ final class Ticket
     {
         return self::canHandle($ticket, $user)
             && self::isOpen($ticket)
-            && (int) $ticket['technician_id'] !== (int) $user['id'];
+            && ((int) $ticket['technician_id'] !== (int) $user['id'] || $ticket['status_code'] === 'new');
     }
 
     /** Seul le technicien en charge (ou un administrateur) fait avancer un ticket affecté. */

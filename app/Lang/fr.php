@@ -195,6 +195,9 @@ return [
     'history.assigned'    => 'a pris le ticket en charge',
     'history.status'      => 'a changé le statut de « :old » à « :new »',
     'history.escalated'   => 'a escaladé le ticket (:note)',
+    'history.auto_assigned' => 'a attribué le ticket à :note',
+    'history.released'    => 'a remis le ticket dans la file : :note ne peut plus le traiter',
+    'history.overdue'     => 'a signalé que l’échéance est dépassée',
     'history.auto_closed' => 'a clôturé le ticket automatiquement, :days jours après sa résolution',
 
     // --- Actions du déclarant sur un ticket résolu --------------------------------------
@@ -256,6 +259,7 @@ return [
     'admin.reset_submit' => 'Générer le mot de passe',
     'admin.user_created' => 'Le compte :username est créé. Mot de passe provisoire : :password — transmettez-le de vive voix, il ne sera plus affiché.',
     'admin.user_updated'      => 'Le compte de :name est mis à jour.',
+    'admin.tickets_released' => ':count ticket(s) de ce compte sont revenus dans la file d’attente.',
     'admin.password_reset' => 'Nouveau mot de passe provisoire de :name : :password — transmettez-le de vive voix, il ne sera plus affiché. Ses sessions ouvertes sont fermées.',
     'admin.identity_hint' => 'La personne se connectera avec le nouvel identifiant ; son mot de passe, son adresse e-mail et ses tickets ne changent pas. Prévenez-la.',
     'admin.identity_updated'  => 'Compte de :name mis à jour : identifiant :username.',
@@ -323,6 +327,10 @@ return [
     'mail.reopened.intro'      => ':author indique que le problème persiste sur le ticket « :title ».',
     'mail.confirmed.subject'   => '[:ref] Résolution confirmée',
     'mail.confirmed.intro'     => ':author a confirmé la résolution du ticket « :title ». Le ticket est clôturé.',
+    'mail.auto_assigned.subject' => '[:ref] Ticket qui vous est attribué : :title',
+    'mail.auto_assigned.intro'   => 'Personne n’avait pris en charge le ticket « :title » : il vous a été attribué automatiquement.',
+    'mail.overdue.subject'     => '[:ref] Échéance dépassée : :title',
+    'mail.overdue.intro'       => 'Le ticket « :title » a dépassé son échéance sans être résolu.',
     'mail.auto_closed.subject' => '[:ref] Votre ticket est clôturé',
     'mail.auto_closed.intro'   => 'Sans retour de votre part depuis :days jours, le ticket « :title » a été clôturé automatiquement.',
     'mail.pwreq.subject'       => 'Mot de passe oublié : :name',

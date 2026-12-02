@@ -71,7 +71,8 @@ $config = [
     ],
 
     'tickets' => [
-        'auto_close_days' => 7,          // clôture automatique d'un ticket résolu
+        'auto_close_days'     => 7,      // clôture automatique d'un ticket résolu
+        'auto_assign_minutes' => 60,     // attribution automatique d'un ticket resté sans technicien (0 = désactivée)
     ],
 
     // Durées de conservation des données personnelles (RGPD, article 5.1.e).
