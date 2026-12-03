@@ -99,6 +99,24 @@
     });
 
     /* ------------------------------------------------------------------
+       5 bis. Un seul envoi : le bouton se désactive dès le premier clic
+          (le serveur écarte de toute façon un ticket identique envoyé deux fois)
+       ------------------------------------------------------------------ */
+    document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+                button.disabled = true;
+            });
+        });
+    });
+    // Retour arrière : la page peut revenir du cache du navigateur avec le bouton désactivé
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-submit-once] button[type="submit"]').forEach(function (button) {
+            button.disabled = false;
+        });
+    });
+
+    /* ------------------------------------------------------------------
        6. Technicien : le message devient obligatoire selon le statut choisi
        ------------------------------------------------------------------ */
     var statusSelect = document.querySelector('[data-status-select]');

@@ -57,6 +57,7 @@ return [
     ['POST', '/tickets/{id}/comments', [TicketController::class, 'comment'],    ALL],
     ['POST', '/tickets/{id}/close',    [TicketController::class, 'close'],      ALL],
     ['POST', '/tickets/{id}/reopen',   [TicketController::class, 'reopen'],     ALL],
+    ['POST', '/tickets/{id}/cancel',   [TicketController::class, 'cancel'],     ALL],
     ['GET',  '/attachments/{id}',      [TicketController::class, 'attachment'], ALL],
 
     // --- Espace technicien -------------------------------------------------

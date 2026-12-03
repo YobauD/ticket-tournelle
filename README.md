@@ -43,6 +43,7 @@ ticket-tournelle/
 │                           migration_superadmin.sql (ajout du rôle à une base existante),
 │                           migration_rgpd.sql (date de désactivation des comptes, pour une base existante),
 │                           migration_role_direction.sql (rôle Direction, pour une base existante),
+│                           migration_statut_annule.sql (statut « Annulé », pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
 │                           backup.sh, test_assistant.php,
@@ -335,9 +336,11 @@ fois est sans risque.
 
 ```
 Nouveau ──► En cours ◄──► En attente
-   │           │  ▲
-   ▼           ▼  │ (réouverture par le déclarant)
-Rejeté       Résolu ──► Clôturé
+ │  │          │  ▲
+ │  ▼          ▼  │ (réouverture par le déclarant)
+ │ Rejeté    Résolu ──► Clôturé
+ ▼
+Annulé (par le déclarant)
 ```
 
 - **Nouveau → En cours** : un technicien prend le ticket en charge.
@@ -346,6 +349,8 @@ Rejeté       Résolu ──► Clôturé
 - **En attente** : le technicien pose une question ; la réponse du déclarant remet le ticket « En cours ».
 - **Résolu → Clôturé** : le déclarant confirme, ou le script `auto_close.php` clôture après 7 jours.
 - **Résolu → En cours** : le déclarant indique que le problème persiste.
+- **Doublon** : un ticket identique (même déclarant, titre, description, catégorie et lieu) envoyé deux fois en moins de 5 minutes n'est créé qu'une fois ; le second envoi affiche le ticket déjà enregistré. Le bouton d'envoi se désactive aussi au premier clic.
+- **Nouveau → Annulé** : le déclarant retire sa demande tant que personne ne l'a prise en charge (bouton « Annuler ma demande », motif obligatoire). Le ticket n'est pas supprimé : il reste visible avec son historique, et le technicien affecté, ou à défaut l'équipe, est prévenu par e-mail. Aucun ticket n'est jamais supprimé depuis le site.
 - Un message au déclarant est obligatoire pour « En attente », « Résolu » et « Rejeté ».
 - Chaque étape envoie un e-mail dans la langue du destinataire.
 
@@ -405,7 +410,7 @@ la page renvoie vers la direction du lycée.
 |---|---|---|
 | Journal : connexions, mots de passe, refus d'accès | 12 mois | lignes supprimées |
 | Journal : actions d'administration (§2.3.2) | 36 mois | lignes supprimées ; adresse IP effacée dès 12 mois |
-| Tickets clôturés ou rejetés | 36 mois après la clôture | supprimés avec échanges, historique et pièces jointes (fichiers compris) |
+| Tickets clôturés, rejetés ou annulés | 36 mois après la clôture | supprimés avec échanges, historique et pièces jointes (fichiers compris) |
 | Comptes désactivés | 12 mois après la désactivation | anonymisés : nom, identifiant, adresse e-mail et fonction effacés, mot de passe inutilisable |
 | Demandes de mot de passe traitées ou ignorées | 3 mois | supprimées (celles en attente restent) |
 | Liens envoyés par e-mail | 7 jours après utilisation ou expiration | supprimés |

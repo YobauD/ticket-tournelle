@@ -4,7 +4,7 @@
  * Variables : $tickets, $counts (code de statut => nombre), $scope (all | active | done).
  */
 $total  = array_sum($counts);
-$done   = ($counts['closed'] ?? 0) + ($counts['rejected'] ?? 0);
+$done   = ($counts['closed'] ?? 0) + ($counts['rejected'] ?? 0) + ($counts['cancelled'] ?? 0);
 $tabs   = ['all' => $total, 'active' => $total - $done, 'done' => $done];
 $toDo   = ($counts['pending'] ?? 0) + ($counts['resolved'] ?? 0);
 ?>

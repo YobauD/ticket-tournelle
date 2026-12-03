@@ -15,20 +15,23 @@ final class Ticket
      * Transitions autorisées : statut actuel => statuts atteignables.
      *
      *   Nouveau ──► En cours ◄──► En attente
-     *      │           │  ▲            │
-     *      ▼           ▼  │(réouverture)
-     *   Rejeté       Résolu ◄──────────┘
+     *    │  │           │  ▲            │
+     *    │  ▼           ▼  │(réouverture)
+     *    │ Rejeté     Résolu ◄──────────┘
+     *    ▼
+     *   Annulé (par le déclarant)
      *                  │
      *                  ▼
      *               Clôturé
      */
     public const TRANSITIONS = [
-        'new'         => ['in_progress', 'rejected'],
+        'new'         => ['in_progress', 'rejected', 'cancelled'],
         'in_progress' => ['pending', 'resolved', 'rejected'],
         'pending'     => ['in_progress', 'resolved'],
         'resolved'    => ['closed', 'in_progress'],
         'closed'      => [],
         'rejected'    => [],
+        'cancelled'   => [],
     ];
 
     /** Statuts pour lesquels le technicien doit expliquer sa décision au déclarant. */
@@ -213,6 +216,12 @@ final class Ticket
     //  Écriture
     // ------------------------------------------------------------------
 
+    /**
+     * Délai, en secondes, pendant lequel un ticket identique du même déclarant est un doublon
+     * (double clic, formulaire renvoyé sur une connexion lente).
+     */
+    public const DUPLICATE_SECONDS = 300;
+
     /** Crée un ticket au statut « Nouveau » et renvoie son identifiant. */
     public static function create(
         int $userId,
@@ -222,22 +231,72 @@ final class Ticket
         string $title,
         string $description
     ): int {
-        return Database::transaction(static function () use ($userId, $categoryId, $locationId, $priorityId, $title, $description): int {
-            $newStatus = Status::id('new');
+        return Database::transaction(
+            static fn (): int => self::insert($userId, $categoryId, $locationId, $priorityId, $title, $description)
+        );
+    }
 
-            Database::query(
-                'INSERT INTO tickets (user_id, category_id, location_id, priority_id, status_id, title, description)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [$userId, $categoryId, $locationId, $priorityId, $newStatus, $title, $description]
-            );
-            $id = Database::lastInsertId();
+    /**
+     * Comme create(), mais sans doublon : si le même déclarant vient d'envoyer exactement le
+     * même ticket (même titre, description, catégorie et lieu), renvoie celui-ci au lieu d'en
+     * créer un second. Le compte est verrouillé le temps de la vérification : deux envois
+     * simultanés passent l'un après l'autre, et le second trouve le ticket du premier.
+     *
+     * @return array{id: int, duplicate: bool}
+     */
+    public static function createOnce(
+        int $userId,
+        int $categoryId,
+        int $locationId,
+        int $priorityId,
+        string $title,
+        string $description
+    ): array {
+        return Database::transaction(static function () use ($userId, $categoryId, $locationId, $priorityId, $title, $description): array {
+            Database::query('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);
 
-            // Référence lisible, dérivée de l'identifiant : TT-2026-00042
-            Database::query('UPDATE tickets SET reference = ? WHERE id = ?', [sprintf('TT-%s-%05d', date('Y'), $id), $id]);
+            $existing = Database::query(
+                'SELECT id FROM tickets
+                  WHERE user_id = ? AND category_id = ? AND location_id = ?
+                    AND title = ? AND description = ?
+                    AND created_at >= DATE_SUB(NOW(), INTERVAL ? SECOND)
+                  ORDER BY id DESC LIMIT 1',
+                [$userId, $categoryId, $locationId, $title, $description, self::DUPLICATE_SECONDS]
+            )->fetchColumn();
+            if ($existing !== false) {
+                return ['id' => (int) $existing, 'duplicate' => true];
+            }
 
-            History::add($id, $userId, 'created', null, $newStatus);
-            return $id;
+            return [
+                'id'        => self::insert($userId, $categoryId, $locationId, $priorityId, $title, $description),
+                'duplicate' => false,
+            ];
         });
+    }
+
+    /** Insertion proprement dite, à appeler dans une transaction. */
+    private static function insert(
+        int $userId,
+        int $categoryId,
+        int $locationId,
+        int $priorityId,
+        string $title,
+        string $description
+    ): int {
+        $newStatus = Status::id('new');
+
+        Database::query(
+            'INSERT INTO tickets (user_id, category_id, location_id, priority_id, status_id, title, description)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$userId, $categoryId, $locationId, $priorityId, $newStatus, $title, $description]
+        );
+        $id = Database::lastInsertId();
+
+        // Référence lisible, dérivée de l'identifiant : TT-2026-00042
+        Database::query('UPDATE tickets SET reference = ? WHERE id = ?', [sprintf('TT-%s-%05d', date('Y'), $id), $id]);
+
+        History::add($id, $userId, 'created', null, $newStatus);
+        return $id;
     }
 
     /**
@@ -256,7 +315,7 @@ final class Ticket
         // Horodatages utilisés par les indicateurs (temps de résolution)
         $extra = match (true) {
             $newCode === 'resolved'                              => ', resolved_at = NOW()',
-            $newCode === 'closed', $newCode === 'rejected'       => ', closed_at = NOW()',
+            in_array($newCode, ['closed', 'rejected', 'cancelled'], true) => ', closed_at = NOW()',
             $newCode === 'in_progress' && $oldCode === 'resolved' => ', resolved_at = NULL', // réouverture
             $newCode === 'in_progress' && $oldCode === 'new'      => ', taken_at = COALESCE(taken_at, NOW())',
             default                                              => '',
@@ -415,16 +474,22 @@ final class Ticket
                 || User::hasAdminRights($user));
     }
 
+    /** Le déclarant peut retirer sa demande tant qu'aucun technicien ne l'a prise en charge. */
+    public static function canCancel(array $ticket, array $user): bool
+    {
+        return (int) $ticket['user_id'] === (int) $user['id'] && $ticket['status_code'] === 'new';
+    }
+
     /**
      * Statuts qu'un technicien peut choisir pour ce ticket.
-     * « Clôturé » est réservé au déclarant (ou au délai de 7 jours) ; la prise en charge
+     * « Clôturé » et « Annulé » sont réservés au déclarant (ou au délai de 7 jours) ; la prise en charge
      * d'un ticket « Nouveau » passe par le bouton dédié, pour qu'il ait toujours un responsable.
      */
     public static function staffTargets(array $ticket): array
     {
         return array_values(array_filter(
             self::TRANSITIONS[$ticket['status_code']] ?? [],
-            static fn (string $code): bool => $code !== 'closed'
+            static fn (string $code): bool => !in_array($code, ['closed', 'cancelled'], true)
                 && !($ticket['status_code'] === 'new' && $code === 'in_progress')
         ));
     }

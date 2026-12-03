@@ -130,7 +130,7 @@ return [
             ],
             [
                 'id' => 'statuts',
-                'keywords' => ['status', 'state', 'meaning', 'new', 'in progress', 'closed', 'rejected'],
+                'keywords' => ['status', 'state', 'meaning', 'new', 'in progress', 'closed', 'rejected', 'cancelled'],
                 'q'  => 'What do the statuses mean?',
                 'a'  => [
                     ['list', [
@@ -140,6 +140,7 @@ return [
                         'Resolved: support has fixed the problem and is waiting for your confirmation.',
                         'Closed: the ticket is finished.',
                         'Rejected: support will not act on it; the reason is in the ticket’s messages.',
+                        'Cancelled: you withdrew the request before anyone took it; your reason is in the ticket’s messages.',
                     ]],
                 ],
             ],
@@ -178,7 +179,7 @@ return [
                 'keywords' => ['back again', 'again', 'recurring', 'closed ticket', 'reopen'],
                 'q'  => 'The problem is back but the ticket is closed',
                 'a'  => [
-                    ['p', 'A closed or rejected ticket can no longer be changed. Report a new incident and give the old ticket’s reference in the description: support will link them, and the failure will count as recurring in the statistics.'],
+                    ['p', 'A closed, rejected or cancelled ticket can no longer be changed. Report a new incident and give the old ticket’s reference in the description: support will link them, and the failure will count as recurring in the statistics.'],
                 ],
             ],
         ],

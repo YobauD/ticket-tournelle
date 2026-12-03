@@ -110,13 +110,13 @@ function status_badge(array $row): string
 /**
  * Barre d'avancement en 4 étapes (Nouveau, En cours, Résolu, Clôturé) pour les listes.
  * « En attente » reste l'étape « En cours », avec son propre libellé ; un ticket rejeté
- * garde sa pastille de statut. Le libellé de chaque étape est écrit : la couleur ne porte
+ * ou annulé garde sa pastille de statut. Le libellé de chaque étape est écrit : la couleur ne porte
  * jamais seule l'information.
  */
 function progress_bar(array $row): string
 {
     $status = (string) $row['status_code'];
-    if ($status === 'rejected') {
+    if ($status === 'rejected' || $status === 'cancelled') {
         return status_badge($row);
     }
     $steps   = ['new', 'in_progress', 'resolved', 'closed'];

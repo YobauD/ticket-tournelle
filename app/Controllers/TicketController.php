@@ -120,7 +120,7 @@ final class TicketController extends Controller
             Log::write('location_proposed', 'location:' . $location['id'], $location['name']);
         }
 
-        $id = Ticket::create(
+        $created = Ticket::createOnce(
             Auth::id(),
             $old['category_id'],
             $location['id'],
@@ -128,6 +128,13 @@ final class TicketController extends Controller
             $old['title'],
             $old['description']
         );
+        $id = $created['id'];
+
+        // Formulaire envoyé deux fois : on montre le ticket déjà créé, sans second e-mail
+        if ($created['duplicate']) {
+            Session::flash('info', t('ticket.duplicate'));
+            $this->redirect('/tickets/' . $id);
+        }
 
         if ($fileInfo !== null) {
             try {
@@ -165,6 +172,7 @@ final class TicketController extends Controller
             'isStaff'         => Auth::isStaff(),
             'canTake'         => Ticket::canTake($ticket, $user),
             'canChangeStatus' => Ticket::canChangeStatus($ticket, $user),
+            'canCancel'       => Ticket::canCancel($ticket, $user),
             'targets'         => Ticket::staffTargets($ticket),
         ]);
     }
@@ -235,6 +243,35 @@ final class TicketController extends Controller
             Notifier::technician($ticket, 'reopened', $reason);
             Session::flash('success', t('ticket.reopened'));
         } catch (DomainException) {
+            Session::flash('error', t('ticket.error.changed'));
+        }
+        $this->redirect('/tickets/' . $id);
+    }
+
+    /**
+     * Le déclarant retire sa demande tant qu'elle est « Nouveau » (doublon, problème réglé seul...).
+     * Rien n'est effacé : le ticket passe « Annulé », avec le motif dans ses échanges.
+     */
+    public function cancel(int $id): void
+    {
+        $ticket = $this->findVisible($id);
+        if (!Ticket::canCancel($ticket, Auth::user())) {
+            View::abort(403);
+        }
+
+        $reason = $this->input('body');
+        if ($reason === '' || mb_strlen($reason) > 5000) {
+            Session::flash('error', t('ticket.error.cancel_reason'));
+            $this->redirect('/tickets/' . $id);
+        }
+
+        try {
+            Ticket::changeStatus($ticket, 'cancelled', Auth::id(), 'cancelled');
+            Comment::add($id, Auth::id(), $reason);
+            Notifier::cancelled($ticket, $reason);
+            Session::flash('success', t('ticket.cancelled'));
+        } catch (DomainException) {
+            // Un technicien a pris le ticket au même moment : il n'est plus annulable
             Session::flash('error', t('ticket.error.changed'));
         }
         $this->redirect('/tickets/' . $id);

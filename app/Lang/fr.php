@@ -158,6 +158,9 @@ return [
     'ticket.back_mine'        => 'Retour à mes tickets',
     'ticket.back_queue'       => 'Retour à la file d’attente',
     'ticket.rejected_notice'  => 'Ce ticket a été rejeté par le support. Le motif figure dans les échanges ci-dessous.',
+    'ticket.cancelled_notice' => 'Cette demande a été annulée par le déclarant. Le motif figure dans les échanges ci-dessous.',
+    'ticket.duplicate'        => 'Ce ticket était déjà enregistré : il n’a pas été créé une seconde fois.',
+    'ticket.cancelled'        => 'Votre demande est annulée. Le support en est informé.',
     'ticket.created'          => 'Le ticket :ref est enregistré. Le support en est informé.',
     'ticket.closed'           => 'Merci. Le ticket est clôturé.',
     'ticket.reopened'         => 'Le ticket est rouvert. Le support en est informé.',
@@ -169,6 +172,7 @@ return [
     'ticket.error.location_disabled' => 'Ce lieu n’est plus utilisé. Vérifiez la saisie ou indiquez un autre lieu.',
     'ticket.error.priority'      => 'Choisissez une priorité.',
     'ticket.error.reopen_reason' => 'Expliquez ce qui ne fonctionne toujours pas.',
+    'ticket.error.cancel_reason' => 'Indiquez pourquoi vous annulez la demande.',
     'ticket.error.changed'       => 'Ce ticket vient d’être modifié par quelqu’un d’autre. Vérifiez son état puis recommencez.',
 
     'priority.help.low'      => 'Demande d’information ou gêne mineure : rien n’est bloqué.',
@@ -199,6 +203,7 @@ return [
     'history.released'    => 'a remis le ticket dans la file : :note ne peut plus le traiter',
     'history.overdue'     => 'a signalé que l’échéance est dépassée',
     'history.auto_closed' => 'a clôturé le ticket automatiquement, :days jours après sa résolution',
+    'history.cancelled'   => 'a annulé la demande',
 
     // --- Actions du déclarant sur un ticket résolu --------------------------------------
     'owner.confirm_title' => 'Le problème est-il réglé ?',
@@ -207,6 +212,13 @@ return [
     'owner.reopen'        => 'Non, le problème persiste',
     'owner.reopen_reason' => 'Qu’est-ce qui ne fonctionne toujours pas ?',
     'owner.reopen_submit' => 'Rouvrir le ticket',
+
+    // --- Annulation par le déclarant (ticket « Nouveau ») ----------------------------
+    'owner.cancel_title'  => 'Vous n’avez plus besoin d’aide ?',
+    'owner.cancel_text'   => 'Tant que personne n’a pris la demande en charge, vous pouvez l’annuler. Elle reste visible, avec votre motif.',
+    'owner.cancel'        => 'Annuler ma demande',
+    'owner.cancel_reason' => 'Pourquoi l’annulez-vous ?',
+    'owner.cancel_submit' => 'Confirmer l’annulation',
 
     // --- Espace technicien -------------------------------------------------------------
     'queue.count_one'        => ':count ticket',
@@ -329,6 +341,8 @@ return [
     'mail.confirmed.intro'     => ':author a confirmé la résolution du ticket « :title ». Le ticket est clôturé.',
     'mail.auto_assigned.subject' => '[:ref] Ticket qui vous est attribué : :title',
     'mail.auto_assigned.intro'   => 'Personne n’avait pris en charge le ticket « :title » : il vous a été attribué automatiquement.',
+    'mail.cancelled.subject'   => '[:ref] Demande annulée par le déclarant',
+    'mail.cancelled.intro'     => ':author a annulé le ticket « :title ». Son motif :',
     'mail.overdue.subject'     => '[:ref] Échéance dépassée : :title',
     'mail.overdue.intro'       => 'Le ticket « :title » a dépassé son échéance sans être résolu.',
     'mail.auto_closed.subject' => '[:ref] Votre ticket est clôturé',
@@ -596,7 +610,7 @@ return [
     'privacy.retention_duration' => 'Conservées',
     'privacy.r_connection_logs' => 'Journal des connexions et des mots de passe',
     'privacy.r_audit_logs' => 'Journal des actions d’administration',
-    'privacy.r_closed_tickets' => 'Ticket clôturé ou rejeté, avec ses échanges et pièces jointes',
+    'privacy.r_closed_tickets' => 'Ticket clôturé, rejeté ou annulé, avec ses échanges et pièces jointes',
     'privacy.r_disabled_accounts' => 'Nom, identifiant et adresse d’un compte désactivé',
     'privacy.r_password_requests' => 'Demande de mot de passe traitée',
     'privacy.r_email_tokens' => 'Lien reçu par e-mail',

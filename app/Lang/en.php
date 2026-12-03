@@ -155,6 +155,9 @@ return [
     'ticket.back_mine'        => 'Back to my tickets',
     'ticket.back_queue'       => 'Back to the queue',
     'ticket.rejected_notice'  => 'Support rejected this ticket. The reason is in the messages below.',
+    'ticket.cancelled_notice' => 'The requester cancelled this request. The reason is in the messages below.',
+    'ticket.duplicate'        => 'This ticket was already saved: it was not created a second time.',
+    'ticket.cancelled'        => 'Your request is cancelled. Support has been notified.',
     'ticket.created'          => 'Ticket :ref is recorded. Support has been notified.',
     'ticket.closed'           => 'Thank you. The ticket is closed.',
     'ticket.reopened'         => 'The ticket is reopened. Support has been notified.',
@@ -166,6 +169,7 @@ return [
     'ticket.error.location_disabled' => 'This location is no longer in use. Check what you typed or enter another location.',
     'ticket.error.priority'      => 'Choose a priority.',
     'ticket.error.reopen_reason' => 'Explain what is still not working.',
+    'ticket.error.cancel_reason' => 'Say why you are cancelling the request.',
     'ticket.error.changed'       => 'Someone else has just updated this ticket. Check its state and try again.',
 
     'priority.help.low'      => 'Question or minor inconvenience: nothing is blocked.',
@@ -196,6 +200,7 @@ return [
     'history.released'    => 'put the ticket back in the queue: :note can no longer handle it',
     'history.overdue'     => 'flagged that the deadline has passed',
     'history.auto_closed' => 'closed the ticket automatically, :days days after it was resolved',
+    'history.cancelled'   => 'cancelled the request',
 
     // --- Reporter actions on a resolved ticket ------------------------------------------
     'owner.confirm_title' => 'Is the problem fixed?',
@@ -204,6 +209,13 @@ return [
     'owner.reopen'        => 'No, the problem persists',
     'owner.reopen_reason' => 'What is still not working?',
     'owner.reopen_submit' => 'Reopen the ticket',
+
+    // --- Cancellation by the requester (“New” ticket) -------------------------------
+    'owner.cancel_title'  => 'No longer need help?',
+    'owner.cancel_text'   => 'As long as nobody has taken the request, you can cancel it. It stays visible, with your reason.',
+    'owner.cancel'        => 'Cancel my request',
+    'owner.cancel_reason' => 'Why are you cancelling it?',
+    'owner.cancel_submit' => 'Confirm cancellation',
 
     // --- Technician area ------------------------------------------------------------------
     'queue.count_one'        => ':count ticket',
@@ -326,6 +338,8 @@ return [
     'mail.confirmed.intro'     => ':author confirmed the resolution of ticket “:title”. The ticket is closed.',
     'mail.auto_assigned.subject' => '[:ref] Ticket assigned to you: :title',
     'mail.auto_assigned.intro'   => 'Nobody had picked up ticket “:title”, so it was assigned to you automatically.',
+    'mail.cancelled.subject'   => '[:ref] Request cancelled by the requester',
+    'mail.cancelled.intro'     => ':author cancelled ticket “:title”. Their reason:',
     'mail.overdue.subject'     => '[:ref] Deadline passed: :title',
     'mail.overdue.intro'       => 'Ticket “:title” has passed its deadline without being resolved.',
     'mail.auto_closed.subject' => '[:ref] Your ticket is closed',
@@ -593,7 +607,7 @@ return [
     'privacy.retention_duration' => 'Kept for',
     'privacy.r_connection_logs' => 'Sign-in and password log',
     'privacy.r_audit_logs' => 'Administration log',
-    'privacy.r_closed_tickets' => 'Closed or rejected ticket, with its messages and attachments',
+    'privacy.r_closed_tickets' => 'Closed, rejected or cancelled ticket, with its messages and attachments',
     'privacy.r_disabled_accounts' => 'Name, username and address of a disabled account',
     'privacy.r_password_requests' => 'Handled password request',
     'privacy.r_email_tokens' => 'Link received by email',

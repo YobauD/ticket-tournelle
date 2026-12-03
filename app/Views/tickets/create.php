@@ -25,7 +25,7 @@ $error = static fn (string $field): string => isset($errors[$field])
     <div class="alert alert-error" role="alert"><?= e(t('form.has_errors')) ?></div>
 <?php endif; ?>
 
-<form class="card form narrow" method="post" action="<?= e(url('/tickets')) ?>" enctype="multipart/form-data" novalidate data-ticket-form>
+<form class="card form narrow" method="post" action="<?= e(url('/tickets')) ?>" enctype="multipart/form-data" novalidate data-ticket-form data-submit-once>
     <?= csrf_field() ?>
 
     <div class="field <?= isset($errors['title']) ? 'has-error' : '' ?>">
