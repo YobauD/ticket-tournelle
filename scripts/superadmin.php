@@ -5,8 +5,9 @@
  *
  * C'est le SEUL moyen de gérer un superadministrateur : le site ne le permet pas, pour
  * qu'un compte volé ne puisse pas en créer d'autres. Il faut donc un accès au serveur.
- * Relancer le script sur le même compte lui donne un nouveau mot de passe provisoire :
- * c'est la procédure de secours si le mot de passe du superadministrateur est perdu.
+ * Relancer le script sur le même compte lui donne un nouveau mot de passe provisoire et
+ * réinitialise sa double authentification : c'est la procédure de secours si le mot de passe
+ * ou le téléphone du superadministrateur est perdu.
  *
  * Usage :
  *   php scripts/superadmin.php <identifiant>                     compte existant
@@ -81,7 +82,10 @@ if ($user === null) {
     $id = (int) $user['id'];
     User::updateAccess($id, (int) $roleId, null, true);
     User::setPassword($id, Auth::hash($password), true);   // lève aussi un éventuel blocage
+    User::resetTotp($id);                                   // application à configurer de nouveau
+    Log::write('mfa_reset', 'user:' . $id, 'scripts/superadmin.php', $id);
     echo "Compte $username : rôle superadministrateur, nouveau mot de passe provisoire.\n";
+    echo "Double authentification réinitialisée : à configurer à la prochaine connexion.\n";
     if (PasswordRequest::closeFor($id, 'done', null)) {    // demande faite depuis la page de connexion
         echo "Sa demande « mot de passe oublié » est close.\n";
     }

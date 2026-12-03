@@ -12,6 +12,7 @@
 use App\Core\Config;
 use App\Core\Lang;
 use App\Core\View;
+use App\Models\User;
 use App\Services\AccountPolicy;
 use App\Services\DataRetention;
 
@@ -190,6 +191,16 @@ $error = static fn (string $field): string => isset($errors[$field])
                                 <button class="btn btn-small" type="submit"><?= e(t('form.save')) ?></button>
                             </form>
                             <?= $resetForm($uid, 'pw', 'admin.reset_password') ?>
+                            <?php if (User::requiresSecondFactor($user) && $user['totp_enabled_at'] !== null): ?>
+                                <details class="popover">
+                                    <summary class="btn btn-small btn-quiet"><?= e(t('admin.mfa_reset')) ?></summary>
+                                    <form method="post" action="<?= e(url('/admin/users/' . $uid . '/mfa')) ?>">
+                                        <?= csrf_field() ?>
+                                        <p class="hint"><?= e(t('admin.mfa_reset_explain')) ?></p>
+                                        <button class="btn btn-small" type="submit"><?= e(t('admin.mfa_reset_submit')) ?></button>
+                                    </form>
+                                </details>
+                            <?php endif; ?>
                             <details class="popover">
                                 <summary class="btn btn-small btn-quiet"><?= e(t('admin.edit_username')) ?></summary>
                                 <form method="post" action="<?= e(url('/admin/users/' . $uid . '/identity')) ?>">

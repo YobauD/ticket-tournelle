@@ -22,6 +22,12 @@ final class User
         return in_array($user['role_code'], self::ADMIN_ROLES, true);
     }
 
+    /** La double authentification est obligatoire pour les comptes qui gèrent les autres comptes. */
+    public static function requiresSecondFactor(array $user): bool
+    {
+        return self::hasAdminRights($user);
+    }
+
     /** Sélection commune : le compte, son rôle, sa fonction et l'état du verrouillage (calculé par MySQL). */
     private const SELECT = '
         SELECT u.*, r.code AS role_code, r.label_fr AS role_fr, r.label_en AS role_en,
@@ -198,6 +204,45 @@ final class User
                     session_version = session_version + 1
               WHERE id = ?',
             [$hash, (int) $mustChange, $id]
+        );
+    }
+
+    // ------------------------------------------------------------------
+    //  Double authentification (application d'authentification)
+    // ------------------------------------------------------------------
+
+    /** Application configurée : le secret est enregistré avec la période du code qui l'a confirmé. */
+    public static function enableTotp(int $id, string $secret, int $step): void
+    {
+        Database::query(
+            'UPDATE users SET totp_secret = ?, totp_enabled_at = NOW(), totp_last_step = ? WHERE id = ?',
+            [$secret, $step, $id]
+        );
+    }
+
+    /**
+     * Enregistre la période du code accepté. Renvoie faux si elle a déjà servi : deux envois
+     * simultanés du même code ne passent pas tous les deux.
+     */
+    public static function useTotpStep(int $id, int $step): bool
+    {
+        return Database::query(
+            'UPDATE users SET totp_last_step = ? WHERE id = ? AND (totp_last_step IS NULL OR totp_last_step < ?)',
+            [$step, $id, $step]
+        )->rowCount() === 1;
+    }
+
+    /**
+     * Téléphone perdu ou changé : l'application sera à configurer de nouveau à la prochaine
+     * connexion. Les sessions ouvertes du compte sont fermées.
+     */
+    public static function resetTotp(int $id): void
+    {
+        Database::query(
+            'UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL,
+                              session_version = session_version + 1
+              WHERE id = ?',
+            [$id]
         );
     }
 

@@ -130,6 +130,10 @@ CREATE TABLE users (
     locked_until     DATETIME         NULL,
     session_version  INT UNSIGNED     NOT NULL DEFAULT 0,   -- +1 à chaque changement de mot de passe :
                                                             -- les sessions ouvertes avant sont fermées
+    totp_secret      VARCHAR(64)      NULL,       -- double authentification (administrateurs) : secret partagé
+                                                  -- avec l'application du téléphone, en base 32
+    totp_enabled_at  DATETIME         NULL,       -- date d'activation ; vide = à configurer à la prochaine connexion
+    totp_last_step   BIGINT UNSIGNED  NULL,       -- dernière période de 30 s utilisée : un code ne sert qu'une fois
     last_login_at    DATETIME         NULL,
     created_at       DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

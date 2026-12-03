@@ -31,6 +31,8 @@ return [
     ['GET',  '/',       [AuthController::class, 'home'],      ALL],
     ['GET',  '/login',  [AuthController::class, 'showLogin'], null],
     ['POST', '/login',  [AuthController::class, 'login'],     null],
+    ['GET',  '/login/code', [AuthController::class, 'showCode'], null],   // double authentification (administrateurs)
+    ['POST', '/login/code', [AuthController::class, 'code'],     null],
     ['POST', '/logout', [AuthController::class, 'logout'],    ALL],
     ['GET',  '/password/forgot', [AuthController::class, 'showForgot'], null],   // lien envoyé à l'adresse confirmée
     ['POST', '/password/forgot', [AuthController::class, 'forgot'],     null],
@@ -71,6 +73,7 @@ return [
     ['POST', '/admin/users',               [AdminController::class, 'storeUser'],     ADMIN],
     ['POST', '/admin/users/{id}',          [AdminController::class, 'updateUser'],    ADMIN],
     ['POST', '/admin/users/{id}/password', [AdminController::class, 'resetPassword'], ADMIN],
+    ['POST', '/admin/users/{id}/mfa',      [AdminController::class, 'resetMfa'],      ADMIN],   // téléphone perdu (A2F)
     ['POST', '/admin/users/{id}/identity', [AdminController::class, 'updateIdentity'], ADMIN],   // identifiant et e-mail
     ['POST', '/admin/password-requests/{id}/dismiss', [AdminController::class, 'dismissRequest'], ADMIN],
 

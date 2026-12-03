@@ -211,6 +211,23 @@ final class AdminController extends Controller
         $this->redirect('/admin/users');
     }
 
+    /**
+     * Double authentification réinitialisée (téléphone perdu ou changé). Seuls les comptes
+     * administrateurs en ont une : AccountPolicy réserve donc cette action au superadministrateur.
+     */
+    public function resetMfa(int $id): void
+    {
+        $user = User::find($id) ?? View::abort(404);
+        $this->authorize($user, 'mfa reset');
+        if ($user['totp_enabled_at'] === null) {
+            $this->redirect('/admin/users');
+        }
+        User::resetTotp($id);
+        Log::write('mfa_reset', 'user:' . $id);
+        Session::flash('success', t('admin.mfa_reset_done', ['name' => person($user)]));
+        $this->redirect('/admin/users');
+    }
+
     // ------------------------------------------------------------------
 
     /** Interrompt l'action si le compte visé n'est pas modifiable par la personne connectée. */

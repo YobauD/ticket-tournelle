@@ -19,6 +19,10 @@ final class Auth
     public const INVALID   = 'invalid';
     public const LOCKED    = 'locked';      // ce compte, depuis ce poste (ou le compte entier)
     public const THROTTLED = 'throttled';   // ce poste, tous comptes confondus
+    public const SECOND_FACTOR = 'second_factor';   // mot de passe correct, code de l'application attendu
+
+    /** Délai pour saisir le code après le mot de passe (ou pour configurer l'application). */
+    private const SECOND_FACTOR_SECONDS = 300;
 
     /** Mots et motifs refusés dans un mot de passe : les premiers essayés par un attaquant. */
     private const COMMON_WORDS = [
@@ -37,6 +41,8 @@ final class Auth
      * ou une désactivation par l'administrateur prend effet immédiatement.
      * Si le mot de passe a changé depuis l'ouverture de la session (session_version), la
      * session est fermée : une session volée ne survit pas à un changement de mot de passe.
+     * Un compte qui exige la double authentification (devenu administrateur entre-temps, par
+     * exemple) n'est reconnu que si la session a été ouverte avec le code de l'application.
      */
     public static function user(): ?array
     {
@@ -50,6 +56,9 @@ final class Auth
                 } elseif ((int) $user['session_version'] !== (int) Session::get('session_version', -1)) {
                     Session::forget('user_id');  // mot de passe changé depuis : session fermée
                     Session::flash('info', t('auth.session_revoked'));
+                } elseif (User::requiresSecondFactor($user) && Session::get('second_factor') !== true) {
+                    Session::forget('user_id');  // session ouverte sans le code de l'application
+                    Session::flash('info', t('mfa.required'));
                 } else {
                     self::$user = $user;
                 }
@@ -86,7 +95,9 @@ final class Auth
     }
 
     /**
-     * Tente une connexion. Renvoie Auth::OK, INVALID, LOCKED ou THROTTLED.
+     * Tente une connexion. Renvoie Auth::OK, INVALID, LOCKED, THROTTLED, ou SECOND_FACTOR quand
+     * le mot de passe est bon mais que le compte exige aussi le code de l'application
+     * (la session n'est alors pas encore ouverte : voir pendingSecondFactor() et open()).
      * Le message d'erreur est le même pour « identifiant inconnu » et « mauvais mot de passe »,
      * et le temps de réponse aussi : la page ne révèle pas quels comptes existent.
      * Limites (LoginThrottle) : par compte et par poste, par poste, et par compte.
@@ -132,15 +143,62 @@ final class Auth
             User::rehash((int) $user['id'], self::hash($password));
         }
 
+        if (User::requiresSecondFactor($user)) {
+            Session::regenerate();
+            Session::set('second_factor_user', (int) $user['id']);
+            Session::set('second_factor_version', (int) $user['session_version']);
+            Session::set('second_factor_since', time());
+            Log::write('login_password_ok', 'user:' . $user['id'], 'code de l\'application attendu', (int) $user['id']);
+            return self::SECOND_FACTOR;
+        }
+
+        self::open($user, false);
+        return self::OK;
+    }
+
+    /**
+     * Compte dont le mot de passe vient d'être vérifié et qui attend le code de l'application.
+     * Null si rien n'est en attente, si le délai est dépassé, ou si le compte a changé depuis
+     * (désactivé, mot de passe modifié).
+     */
+    public static function pendingSecondFactor(): ?array
+    {
+        $id = Session::get('second_factor_user');
+        if ($id === null) {
+            return null;
+        }
+        $user = User::find((int) $id);
+        $valid = $user !== null
+            && (int) $user['is_active'] === 1
+            && (int) $user['session_version'] === (int) Session::get('second_factor_version', -1)
+            && time() - (int) Session::get('second_factor_since', 0) <= self::SECOND_FACTOR_SECONDS;
+        if (!$valid) {
+            self::forgetSecondFactor();
+            return null;
+        }
+        return $user;
+    }
+
+    public static function forgetSecondFactor(): void
+    {
+        foreach (['second_factor_user', 'second_factor_version', 'second_factor_since', 'second_factor_secret'] as $key) {
+            Session::forget($key);
+        }
+    }
+
+    /** Ouvre la session du compte (mot de passe vérifié, et code de l'application si exigé). */
+    public static function open(array $user, bool $secondFactor): void
+    {
+        self::forgetSecondFactor();
         Session::regenerate();                       // anti-fixation de session
         Session::set('user_id', (int) $user['id']);
         Session::set('session_version', (int) $user['session_version']);
+        Session::set('second_factor', $secondFactor);
         User::registerSuccessfulLogin((int) $user['id']);
         Lang::set($user['lang']);                    // l'interface reprend la langue préférée du compte
         self::$loaded = false;
 
-        Log::write('login_success', 'user:' . $user['id'], null, (int) $user['id']);
-        return self::OK;
+        Log::write('login_success', 'user:' . $user['id'], $secondFactor ? 'avec double authentification' : null, (int) $user['id']);
     }
 
     public static function logout(): void
