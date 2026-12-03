@@ -169,6 +169,7 @@ a:hover { color: var(--brand-dark); }
 .badge-status-resolved    { background: var(--ok-tint);     color: var(--ok); }
 .badge-status-closed      { background: var(--canvas);      color: var(--muted); }
 .badge-status-rejected    { background: var(--danger-tint); color: var(--danger); }
+.badge-status-cancelled   { background: var(--canvas);      color: var(--muted); }
 .badge-late               { background: var(--danger);      color: #fff; margin-left: 0.25rem; }
 
 /* Priorité : le nombre de barres pleines porte l'information, la couleur la renforce */

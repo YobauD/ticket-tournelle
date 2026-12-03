@@ -4,7 +4,7 @@
  * le technicien y traite le ticket (les blocs d'action dépendent des droits).
  *
  * Variables : $ticket, $comments, $history, $attachments, $statuses,
- *             $isOwner, $isStaff, $canTake, $canChangeStatus, $targets.
+ *             $isOwner, $isStaff, $canTake, $canChangeStatus, $canCancel, $targets.
  */
 use App\Core\Config;
 use App\Models\Ticket;
@@ -42,6 +42,8 @@ $current = array_search($status === 'pending' ? 'in_progress' : $status, $steps,
 
 <?php if ($status === 'rejected'): ?>
     <div class="alert alert-error" role="status"><?= e(t('ticket.rejected_notice')) ?></div>
+<?php elseif ($status === 'cancelled'): ?>
+    <div class="alert alert-info" role="status"><?= e(t('ticket.cancelled_notice')) ?></div>
 <?php else: ?>
     <!-- Frise du cycle de vie -->
     <ol class="track" aria-label="<?= e(t('ticket.progress')) ?>">
@@ -147,6 +149,23 @@ $current = array_search($status === 'pending' ? 'in_progress' : $status, $steps,
                         <label for="reopen_body"><?= e(t('owner.reopen_reason')) ?></label>
                         <textarea id="reopen_body" name="body" rows="3" maxlength="5000" required></textarea>
                         <button class="btn btn-block" type="submit"><?= e(t('owner.reopen_submit')) ?></button>
+                    </form>
+                </details>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($canCancel): ?>
+            <!-- Le déclarant retire sa demande tant que personne ne l'a prise en charge -->
+            <section class="card card-action">
+                <h2><?= e(t('owner.cancel_title')) ?></h2>
+                <p><?= e(t('owner.cancel_text')) ?></p>
+                <details>
+                    <summary><?= e(t('owner.cancel')) ?></summary>
+                    <form method="post" action="<?= e(url("/tickets/$id/cancel")) ?>">
+                        <?= csrf_field() ?>
+                        <label for="cancel_body"><?= e(t('owner.cancel_reason')) ?></label>
+                        <textarea id="cancel_body" name="body" rows="3" maxlength="5000" required></textarea>
+                        <button class="btn btn-block" type="submit"><?= e(t('owner.cancel_submit')) ?></button>
                     </form>
                 </details>
             </section>

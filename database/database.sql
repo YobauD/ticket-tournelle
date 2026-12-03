@@ -88,7 +88,7 @@ CREATE TABLE priorities (
 ) ENGINE=InnoDB;
 
 -- Statuts du cycle de vie d'un ticket.
--- is_final = 1 : plus aucune transition possible (Clôturé, Rejeté).
+-- is_final = 1 : plus aucune transition possible (Clôturé, Rejeté, Annulé).
 CREATE TABLE status (
     id          TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code        VARCHAR(20)      NOT NULL,
@@ -318,7 +318,8 @@ INSERT INTO status (code, label_fr, label_en, sort_order, is_final) VALUES
     ('pending',     'En attente', 'On hold',     3, 0),
     ('resolved',    'Résolu',     'Resolved',    4, 0),
     ('closed',      'Clôturé',    'Closed',      5, 1),
-    ('rejected',    'Rejeté',     'Rejected',    6, 1);
+    ('rejected',    'Rejeté',     'Rejected',    6, 1),
+    ('cancelled',   'Annulé',     'Cancelled',   7, 1);   -- retiré par le déclarant tant qu'il était « Nouveau »
 
 -- Délais de résolution issus du cahier des charges (§ 2.1.3).
 -- Les délais de prise en charge Basse et Moyenne sont à faire confirmer par la MOA.

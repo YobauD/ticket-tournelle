@@ -44,6 +44,16 @@ final class Notifier
         self::send(Config::get('mail.support_address'), Config::get('lang.default'), 'overdue', $ticket, null);
     }
 
+    /** Demande annulée par le déclarant : prévient le technicien affecté (compte actif), sinon l'équipe. */
+    public static function cancelled(array $ticket, string $reason): void
+    {
+        if ($ticket['technician_id'] !== null && (int) ($ticket['tech_active'] ?? 0) === 1 && ($ticket['tech_email'] ?? '') !== '') {
+            self::send($ticket['tech_email'], $ticket['tech_lang'], 'cancelled', $ticket, $reason);
+            return;
+        }
+        self::send(Config::get('mail.support_address'), Config::get('lang.default'), 'cancelled', $ticket, $reason);
+    }
+
     public static function support(array $ticket): void
     {
         self::send(Config::get('mail.support_address'), Config::get('lang.default'), 'support_new', $ticket, null);

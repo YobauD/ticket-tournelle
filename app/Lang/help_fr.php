@@ -138,7 +138,7 @@ return [
             ],
             [
                 'id' => 'statuts',
-                'keywords' => ['statut', 'état', 'signification', 'nouveau', 'en cours', 'clôturé', 'rejeté'],
+                'keywords' => ['statut', 'état', 'signification', 'nouveau', 'en cours', 'clôturé', 'rejeté', 'annulé'],
                 'q'  => 'Que signifient les statuts ?',
                 'a'  => [
                     ['list', [
@@ -148,6 +148,7 @@ return [
                         'Résolu : le support a réglé le problème et attend votre confirmation.',
                         'Clôturé : le ticket est terminé.',
                         'Rejeté : le support ne donnera pas suite ; le motif figure dans les messages du ticket.',
+                        'Annulé : vous avez retiré la demande avant sa prise en charge ; votre motif figure dans les messages du ticket.',
                     ]],
                 ],
             ],
@@ -186,7 +187,7 @@ return [
                 'keywords' => ['revient', 'encore', 'à nouveau', 'récidive', 'ticket clôturé', 'rouvrir'],
                 'q'  => 'Le problème revient alors que le ticket est clôturé',
                 'a'  => [
-                    ['p', 'Un ticket clôturé ou rejeté ne peut plus être modifié. Déclarez un nouvel incident en indiquant la référence de l’ancien ticket dans la description : le support fera le lien, et la panne sera comptée comme récurrente dans les statistiques.'],
+                    ['p', 'Un ticket clôturé, rejeté ou annulé ne peut plus être modifié. Déclarez un nouvel incident en indiquant la référence de l’ancien ticket dans la description : le support fera le lien, et la panne sera comptée comme récurrente dans les statistiques.'],
                 ],
             ],
         ],
