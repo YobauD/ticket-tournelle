@@ -46,7 +46,7 @@ final class Log
         'user_created', 'user_enabled', 'user_disabled', 'role_changed', 'level_changed',
         'identity_changed', 'job_title_changed', 'password_reset', 'password_request_dismissed',
         'category_created', 'category_updated', 'location_created', 'location_updated', 'location_merged',
-        'job_title_created', 'job_title_updated', 'account_anonymized', 'data_purged',
+        'job_title_created', 'job_title_updated', 'account_anonymized', 'data_purged', 'mfa_reset',
     ];
 
     /** Actions de sécurité, mises en évidence dans l'écran du journal. */

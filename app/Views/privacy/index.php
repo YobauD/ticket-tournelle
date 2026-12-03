@@ -27,7 +27,7 @@ $email = filter_var($dpo, FILTER_VALIDATE_EMAIL) !== false;
     <section class="card">
         <h2><?= e(t('privacy.data_title')) ?></h2>
         <ul>
-            <?php foreach (['identity', 'email', 'password', 'tickets', 'logs'] as $item): ?>
+            <?php foreach (['identity', 'email', 'password', 'mfa', 'tickets', 'logs'] as $item): ?>
                 <li><?= e(t('privacy.data_' . $item)) ?></li>
             <?php endforeach; ?>
         </ul>

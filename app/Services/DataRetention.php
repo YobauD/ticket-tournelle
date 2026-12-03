@@ -229,6 +229,7 @@ final class DataRetention
                         SET username = ?, first_name = 'Ancien', last_name = 'compte', email = NULL,
                             job_title_id = NULL, password_hash = '!', must_change_password = 1,
                             failed_attempts = 0, locked_until = NULL, last_login_at = NULL,
+                            totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL,
                             session_version = session_version + 1
                       WHERE id = ?",
                     [self::ANONYMOUS_PREFIX . $id, $id]

@@ -741,3 +741,14 @@ html:not(.js) .topbar-inner { flex-wrap: wrap; }
 @keyframes splash-out  { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .splash { display: none; } }
 @media print { .splash { display: none; } }
+
+/* --- Double authentification : configuration de l'application ----------------------- */
+.mfa-steps { padding-left: 1.25rem; margin: 0 0 1.25rem; }
+.mfa-steps li { margin-bottom: .75rem; }
+.mfa-qr { width: 196px; margin: .75rem 0; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.mfa-qr svg { display: block; width: 100%; height: auto; }
+.mfa-key summary { cursor: pointer; color: var(--brand); }
+.mfa-key-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem;
+                 letter-spacing: .06em; word-spacing: .3em; padding: .5rem .75rem; background: var(--canvas);
+                 border-radius: 8px; user-select: all; }
+.mfa-code { font-size: 1.5rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }

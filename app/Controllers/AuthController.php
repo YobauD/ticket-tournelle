@@ -11,7 +11,10 @@ use App\Models\EmailToken;
 use App\Models\Log;
 use App\Models\PasswordRequest;
 use App\Models\User;
+use App\Services\LoginThrottle;
 use App\Services\Notifier;
+use App\Services\QrCode;
+use App\Services\Totp;
 
 final class AuthController extends Controller
 {
@@ -26,6 +29,7 @@ final class AuthController extends Controller
         if (Auth::check()) {
             $this->redirect('/');
         }
+        Auth::forgetSecondFactor();   // retour à la page de connexion : on recommence depuis le début
         $this->render('auth/login', ['title' => t('auth.title'), 'username' => '', 'error' => null], 'auth');
     }
 
@@ -34,7 +38,12 @@ final class AuthController extends Controller
         $username = mb_strtolower($this->input('username'));
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : ''; // jamais « nettoyé »
 
-        $error = match (Auth::attempt($username, $password)) {
+        $result = Auth::attempt($username, $password);
+        if ($result === Auth::SECOND_FACTOR) {
+            $this->redirect('/login/code');
+        }
+
+        $error = match ($result) {
             Auth::OK      => null,
             Auth::LOCKED    => t('auth.locked', ['minutes' => Config::get('security.lockout_minutes')]),
             Auth::THROTTLED => t('auth.throttled', ['minutes' => Config::get('security.lockout_minutes')]),
@@ -42,15 +51,105 @@ final class AuthController extends Controller
         };
 
         if ($error === null) {
-            // La personne a retrouvé son mot de passe : sa demande éventuelle n'a plus d'objet,
-            // et un administrateur ne doit pas lui imposer un mot de passe provisoire inutile
-            PasswordRequest::closeFor((int) Auth::id(), 'cancelled', null);
-            Session::set('splash', true); // écran d'accueil sur la première page affichée
-            $this->redirect('/');
+            $this->welcome();
         }
 
         http_response_code(401);
         $this->render('auth/login', ['title' => t('auth.title'), 'username' => $username, 'error' => $error], 'auth');
+    }
+
+    /** Après une connexion réussie. */
+    private function welcome(): never
+    {
+        // La personne a retrouvé son mot de passe : sa demande éventuelle n'a plus d'objet,
+        // et un administrateur ne doit pas lui imposer un mot de passe provisoire inutile
+        PasswordRequest::closeFor((int) Auth::id(), 'cancelled', null);
+        Session::set('splash', true); // écran d'accueil sur la première page affichée
+        $this->redirect('/');
+    }
+
+    // ------------------------------------------------------------------
+    //  Double authentification (administrateurs et superadministrateur)
+    //
+    //  Après le mot de passe, /login/code demande le code à 6 chiffres de l'application
+    //  d'authentification du téléphone. À la première connexion (ou après une
+    //  réinitialisation), la même page affiche d'abord le QR code à scanner : l'application
+    //  n'est enregistrée qu'une fois un premier code correct saisi.
+    //  Un code faux compte comme un échec de connexion : mêmes blocages que le mot de passe.
+    // ------------------------------------------------------------------
+
+    public function showCode(): void
+    {
+        $user = Auth::pendingSecondFactor();
+        if ($user === null) {
+            $this->redirect('/login');
+        }
+        $this->renderCode($user, null);
+    }
+
+    public function code(): void
+    {
+        $user = Auth::pendingSecondFactor();
+        if ($user === null) {
+            Session::flash('info', t('mfa.expired'));
+            $this->redirect('/login');
+        }
+        $id      = (int) $user['id'];
+        $setup   = $user['totp_enabled_at'] === null;
+        $secret  = $setup ? (string) Session::get('second_factor_secret', '') : (string) $user['totp_secret'];
+        $code    = Totp::clean($this->input('code'));
+        $step    = $secret === '' ? null : Totp::verify($secret, $code, $setup ? null : (int) $user['totp_last_step']);
+
+        // Le même code envoyé deux fois en même temps : un seul passe
+        if ($step !== null && !$setup && !User::useTotpStep($id, $step)) {
+            $step = null;
+        }
+
+        if ($step === null) {
+            Log::write('login_failed', 'user:' . $id, 'code de double authentification incorrect', $id);
+            $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+            if (LoginThrottle::accountUnderAttack($user)) {
+                User::lock($id, LoginThrottle::minutes());
+                Log::write('account_locked', 'user:' . $id, 'échecs depuis plusieurs postes', $id);
+            }
+            if (LoginThrottle::pairBlocked($user, $ip) || LoginThrottle::accountUnderAttack($user)) {
+                Auth::forgetSecondFactor();
+                Session::flash('error', t('auth.locked', ['minutes' => LoginThrottle::minutes()]));
+                $this->redirect('/login');
+            }
+            http_response_code(401);
+            $this->renderCode($user, t($code === '' ? 'mfa.error.empty' : 'mfa.error.code'));
+            return;
+        }
+
+        if ($setup) {
+            User::enableTotp($id, $secret, $step);
+            Log::write('mfa_enabled', 'user:' . $id, null, $id);
+        }
+        Auth::open(User::find($id) ?? $user, true);
+        if ($setup) {
+            Session::flash('success', t('mfa.enabled'));
+        }
+        $this->welcome();
+    }
+
+    /** Page du code ; à la configuration, avec le QR code et la clé à saisir à la main. */
+    private function renderCode(array $user, ?string $error): void
+    {
+        $data = ['title' => t('mfa.title'), 'error' => $error, 'setup' => false];
+        if ($user['totp_enabled_at'] === null) {
+            // Le secret reste en session tant qu'un premier code ne l'a pas confirmé
+            $secret = (string) Session::get('second_factor_secret', '');
+            if ($secret === '') {
+                $secret = Totp::secret();
+                Session::set('second_factor_secret', $secret);
+            }
+            $issuer = (string) Config::get('app.name');
+            $data   = ['title' => t('mfa.setup_title'), 'error' => $error, 'setup' => true,
+                       'qr'    => QrCode::svg(Totp::uri($secret, $user['username'], $issuer), t('mfa.qr_label')),
+                       'key'   => Totp::format($secret), 'account' => $user['username'], 'issuer' => $issuer];
+        }
+        $this->render('auth/code', $data, 'auth');
     }
 
     // ------------------------------------------------------------------

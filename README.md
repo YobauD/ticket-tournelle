@@ -28,6 +28,7 @@ ticket-tournelle/
 │   │                       AccountPolicy (qui peut gérer quel compte),
 │   │                       LoginThrottle (limites des tentatives de connexion),
 │   │                       DataRetention (durées de conservation RGPD)
+│   │                       Totp et QrCode (double authentification des administrateurs)
 │   ├── Views/              layouts/, partials/, auth/, tickets/, technician/,
 │   │                       admin/, stats/, help/, privacy/, emails/, errors/
 │   └── Lang/               fr.php, en.php, help_fr.php, help_en.php (contenu de l'aide)
@@ -44,6 +45,7 @@ ticket-tournelle/
 │                           migration_rgpd.sql (date de désactivation des comptes, pour une base existante),
 │                           migration_role_direction.sql (rôle Direction, pour une base existante),
 │                           migration_statut_annule.sql (statut « Annulé », pour une base existante),
+│                           migration_a2f.sql (double authentification des administrateurs, pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
 │                           backup.sh, test_assistant.php,
@@ -281,7 +283,7 @@ perdu, avec un accès au serveur :
 
 ```bash
 php scripts/superadmin.php sophie.lambert Sophie Lambert          # crée le compte
-php scripts/superadmin.php sophie.lambert                       # compte existant : rôle + nouveau mot de passe
+php scripts/superadmin.php sophie.lambert                       # compte existant : rôle + nouveau mot de passe + A2F à refaire
 php scripts/superadmin.php sophie.lambert --fonction="Direction"   # fixe aussi la fonction
 ```
 
@@ -371,6 +373,7 @@ Les transitions sont définies dans `Ticket::TRANSITIONS` et vérifiées côté 
 | Élévation de privilèges | Rôle relu en base à chaque requête, contrôle par route et par ticket | `Core/Router.php`, `Models/Ticket.php` |
 | Fichier malveillant | Type vérifié sur le contenu, liste blanche, nom aléatoire, stockage hors racine web | `Models/Attachment.php` |
 | Mot de passe provisoire | Tiré au hasard par le serveur (12 caractères, environ 69 bits, sans caractères ambigus), affiché une seule fois à l'administrateur, jamais au journal ; changement imposé à la première connexion | `Core/Auth.php`, `Controllers/AdminController.php` |
+| Mot de passe d'administrateur volé | Double authentification obligatoire pour les administrateurs et le superadministrateur : code à 6 chiffres d'une application (TOTP, RFC 6238), configurée par QR code à la première connexion. Secret et QR code produits sur notre serveur, sans service extérieur ; un code ne sert qu'une fois ; un code faux compte comme un échec de connexion (mêmes blocages) | `Services/Totp.php`, `Services/QrCode.php`, `Core/Auth.php` |
 | Comptes administrateurs (C5) | Séparation des privilèges : seul le superadministrateur gère les administrateurs ; superadministrateur géré uniquement sur le serveur ; personne ne modifie son propre rôle ; refus inscrits au journal | `Services/AccountPolicy.php`, `scripts/superadmin.php` |
 | Actions non tracées | Journal d'audit : connexions, échecs, comptes, rôles, mots de passe, référentiels ; consultable, sans modification ni suppression possibles | `Models/Log.php`, `Controllers/AuditController.php` |
 | Requête fabriquée | Saisies qui ne sont pas du texte UTF-8 valide ignorées ; numéro de page ramené dans les bornes | `Core/Controller.php`, `Core/Pagination.php` |
@@ -390,7 +393,18 @@ qu'à ce proxy), sans quoi 20 erreurs bloqueraient tout le monde.
 **Base créée avant ce renforcement** : importer une fois `database/migration_securite.sql`
 (version de session des comptes, index du journal par adresse IP).
 
-**Reste à décider** : la double authentification des comptes administrateurs.
+**Double authentification** : après le mot de passe, `/login/code` demande le code de
+l'application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…).
+À la première connexion, la page affiche le QR code à scanner, et la clé à saisir à la main
+si besoin ; l'application n'est enregistrée qu'après un premier code correct. Un compte qui
+devient administrateur pendant sa session est déconnecté et doit se reconnecter avec le code.
+Téléphone perdu : le superadministrateur réinitialise la double authentification d'un
+administrateur (Comptes > « Réinitialiser l'A2F ») ; pour le superadministrateur lui-même,
+relancer `scripts/superadmin.php` sur le serveur. Le secret est gardé en clair dans la base
+(il faut pouvoir recalculer les codes) : la base ne doit être accessible qu'au serveur.
+
+**Base créée avant la double authentification** : importer une fois `database/migration_a2f.sql`.
+Sans elle, les administrateurs ne peuvent plus se connecter.
 
 ## Données personnelles (RGPD)
 
@@ -543,7 +557,7 @@ Les durées sont en heures calendaires, nuits et week-ends compris.
 ## Pistes d'évolution
 
 - Délais calculés en heures ouvrées, comme l'indique le cahier des charges.
-- Double authentification pour les comptes administrateurs et techniciens.
+- Double authentification étendue aux techniciens.
 - Saisie d'un ticket « pour le compte de » un autre personnel.
 - Statistiques des questions posées à l'assistant sans réponse, pour enrichir la FAQ.
 - Mémoriser les fusions de lieux, pour qu'une saisie déjà fusionnée (« Salle des profs ») soit
