@@ -20,9 +20,10 @@ ALTER TABLE locations
     ADD COLUMN created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER is_verified;
 
 -- 2. Nom du lieu = nom de la salle ; bâtiment ajouté seulement pour départager un doublon
-UPDATE locations l
-  JOIN (SELECT room FROM locations GROUP BY room HAVING COUNT(*) > 1) doublon ON doublon.room = l.room
-   SET l.name = LEFT(CONCAT(l.room, ' (', l.building, ')'), 80);
+--    (double sous-requête : MySQL refuse de lire directement la table modifiée)
+UPDATE locations
+   SET name = LEFT(CONCAT(room, ' (', building, ')'), 80)
+ WHERE room IN (SELECT room FROM (SELECT room FROM locations GROUP BY room HAVING COUNT(*) > 1) AS doublon);
 UPDATE locations SET name = LEFT(room, 80) WHERE name IS NULL;
 
 -- 3. Suppression des anciennes colonnes ; nom obligatoire et unique

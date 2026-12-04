@@ -80,16 +80,17 @@ UPDATE users
 --  4. Fonction de chaque compte de démonstration (seulement si elle n'est pas
 --     déjà renseignée : un réimport ne défait pas ce qu'un administrateur a choisi)
 -- ---------------------------------------------------------------------
-UPDATE users u
-  JOIN (
-        SELECT 'superadmin' AS username, 'Direction' AS fonction
-        UNION ALL SELECT 'admin',     'Référent numérique'
-        UNION ALL SELECT 'tech1',     'Référent numérique'
-        UNION ALL SELECT 'tech2',     'Référent numérique'
-        UNION ALL SELECT 'prof',      'Professeur'
-        UNION ALL SELECT 'teacher',   'Professeur'
-        UNION ALL SELECT 'direction', 'Direction'
-       ) d ON d.username = u.username
-  JOIN job_titles j ON j.label_fr = d.fonction
-   SET u.job_title_id = j.id
- WHERE u.job_title_id IS NULL;
+--     (écrit sans UPDATE ... JOIN : l'import par phpMyAdmin sous PHP 8.2
+--      affichait sinon un avertissement de dépréciation)
+UPDATE users
+   SET job_title_id = (
+        SELECT j.id FROM job_titles j
+         WHERE j.label_fr = CASE username
+                              WHEN 'superadmin' THEN 'Direction'
+                              WHEN 'direction'  THEN 'Direction'
+                              WHEN 'prof'       THEN 'Professeur'
+                              WHEN 'teacher'    THEN 'Professeur'
+                              ELSE 'Référent numérique'
+                            END)
+ WHERE job_title_id IS NULL
+   AND username IN ('superadmin', 'admin', 'tech1', 'tech2', 'prof', 'teacher', 'direction');
