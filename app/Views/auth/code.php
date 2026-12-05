@@ -45,7 +45,7 @@ use App\Core\View;
         <div class="field">
             <label class="check">
                 <input type="checkbox" name="trust" value="1" aria-describedby="trust_hint">
-                <?= e(t('mfa.trust', ['days' => (int) Config::get('security.trusted_device_days', 30)])) ?>
+                <?= e(t('mfa.trust', ['hours' => (int) Config::get('security.trusted_device_hours', 48)])) ?>
             </label>
             <p class="hint" id="trust_hint"><?= e(t('mfa.trust_hint')) ?></p>
         </div>

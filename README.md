@@ -405,7 +405,7 @@ relancer `scripts/superadmin.php` sur le serveur. Le secret est gardé en clair 
 (il faut pouvoir recalculer les codes) : la base ne doit être accessible qu'au serveur.
 
 **Faire confiance à cet ordinateur** : sur la page du code, une case évite de ressaisir le code
-sur cet ordinateur pendant 30 jours (`security.trusted_device_days`) ; le mot de passe reste
+sur cet ordinateur pendant 48 heures (`security.trusted_device_hours`) ; le mot de passe reste
 demandé. Le navigateur garde un jeton aléatoire dans un cookie `TTDEVICE` (HttpOnly, Secure en
 HTTPS, SameSite=Strict) ; la base n'en garde que l'empreinte SHA-256 (`trusted_devices`). Les
 ordinateurs de confiance d'un compte sont oubliés à chaque changement de mot de passe et à la
@@ -438,7 +438,7 @@ la page renvoie vers la direction du lycée.
 | Comptes désactivés | 12 mois après la désactivation | anonymisés : nom, identifiant, adresse e-mail et fonction effacés, mot de passe inutilisable |
 | Demandes de mot de passe traitées ou ignorées | 3 mois | supprimées (celles en attente restent) |
 | Liens envoyés par e-mail | 7 jours après utilisation ou expiration | supprimés |
-| Ordinateurs de confiance (A2F) | 30 jours après leur enregistrement | supprimés |
+| Ordinateurs de confiance (A2F) | 48 heures après leur enregistrement | supprimés |
 | Fichiers déposés sans ticket | 1 jour | supprimés |
 | `storage/logs/mail.log` (pilote `log`) | 30 jours | e-mails retirés du fichier |
 

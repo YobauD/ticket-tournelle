@@ -119,7 +119,7 @@ final class DataRetention
         );
     }
 
-    /** Ordinateurs de confiance expirés (security.trusted_device_days après leur enregistrement). */
+    /** Ordinateurs de confiance expirés (security.trusted_device_hours après leur enregistrement). */
     private static function trustedDevices(bool $apply): int
     {
         return self::countOrDelete($apply, 'FROM trusted_devices WHERE expires_at < ?', [date('Y-m-d H:i:s')]);

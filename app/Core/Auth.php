@@ -217,9 +217,9 @@ final class Auth
     /** Enregistre ce navigateur comme ordinateur de confiance du compte. */
     public static function trustThisDevice(int $userId): void
     {
-        $days  = (int) Config::get('security.trusted_device_days', 30);
-        $token = TrustedDevice::create($userId, $days);
-        self::setTrustedCookie($token, time() + $days * 86400);
+        $hours = (int) Config::get('security.trusted_device_hours', 48);
+        $token = TrustedDevice::create($userId, $hours);
+        self::setTrustedCookie($token, time() + $hours * 3600);
     }
 
     private static function isTrustedDevice(int $userId): bool

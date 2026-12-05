@@ -65,7 +65,7 @@ return [
     'mfa.expired'      => 'Le délai est dépassé : reconnectez-vous.',
     'mfa.required'     => 'Ce compte demande maintenant la double authentification : reconnectez-vous.',
     'mfa.enabled'      => 'La double authentification est activée sur votre compte.',
-    'mfa.trust'        => 'Faire confiance à cet ordinateur pendant :days jours',
+    'mfa.trust'        => 'Faire confiance à cet ordinateur pendant :hours heures',
     'mfa.trust_hint'   => 'Sur cet ordinateur, seul le mot de passe sera demandé. Ne cochez pas sur un ordinateur partagé (salle des professeurs, CDI…).',
 
     // Mot de passe oublié (demande transmise aux administrateurs)
@@ -658,7 +658,7 @@ return [
     'privacy.r_email_tokens' => 'Lien reçu par e-mail',
     'privacy.r_trusted_devices' => 'Ordinateur de confiance (administrateurs)',
     'privacy.months' => ':n mois',
-    'privacy.days' => ':n jours',
+    'privacy.hours' => ':n heures',
     'privacy.months_ip' => ':n mois (adresse IP effacée après :ip mois)',
     'privacy.months_after_close' => ':n mois après la clôture',
     'privacy.months_after_disable' => ':n mois après la désactivation',
@@ -669,7 +669,7 @@ return [
     'privacy.contact_school' => 'Pour exercer ces droits, adressez-vous à la direction du lycée.',
     'privacy.cnil' => 'Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (cnil.fr).',
     'privacy.cookies_title' => 'Cookies',
-    'privacy.cookies_text' => 'Le portail utilise un cookie indispensable pour rester connecté, qui disparaît à la fermeture du navigateur. Un administrateur qui coche « Faire confiance à cet ordinateur » reçoit un second cookie, valable :days jours, pour ne pas ressaisir le code de son application. Aucun cookie de mesure d’audience ou de publicité n’est utilisé.',
+    'privacy.cookies_text' => 'Le portail utilise un cookie indispensable pour rester connecté, qui disparaît à la fermeture du navigateur. Un administrateur qui coche « Faire confiance à cet ordinateur » reçoit un second cookie, valable :hours heures, pour ne pas ressaisir le code de son application. Aucun cookie de mesure d’audience ou de publicité n’est utilisé.',
     'admin.erased_on' => 'Données effacées le :date',
     'admin.erased' => 'Données effacées',
     'audit.action.account_anonymized' => 'Compte anonymisé (durée de conservation écoulée)',

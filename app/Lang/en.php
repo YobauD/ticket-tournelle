@@ -62,7 +62,7 @@ return [
     'mfa.expired'      => 'Time is up: please sign in again.',
     'mfa.required'     => 'This account now requires two-factor authentication: please sign in again.',
     'mfa.enabled'      => 'Two-factor authentication is on for your account.',
-    'mfa.trust'        => 'Trust this computer for :days days',
+    'mfa.trust'        => 'Trust this computer for :hours hours',
     'mfa.trust_hint'   => 'On this computer, only your password will be asked. Do not tick this on a shared computer (staff room, library…).',
 
     // Forgotten password (request passed on to the administrators)
@@ -655,7 +655,7 @@ return [
     'privacy.r_email_tokens' => 'Link received by email',
     'privacy.r_trusted_devices' => 'Trusted computer (administrators)',
     'privacy.months' => ':n months',
-    'privacy.days' => ':n days',
+    'privacy.hours' => ':n hours',
     'privacy.months_ip' => ':n months (IP address erased after :ip months)',
     'privacy.months_after_close' => ':n months after closing',
     'privacy.months_after_disable' => ':n months after the account is disabled',
@@ -666,7 +666,7 @@ return [
     'privacy.contact_school' => 'To exercise these rights, contact the school’s management.',
     'privacy.cnil' => 'If you believe your rights are not respected, you can complain to the CNIL, the French data protection authority (cnil.fr).',
     'privacy.cookies_title' => 'Cookies',
-    'privacy.cookies_text' => 'The portal uses one cookie, needed to stay signed in, which is deleted when the browser closes. An administrator who ticks “Trust this computer” gets a second cookie, valid for :days days, so as not to enter their app code again. No analytics or advertising cookie is used.',
+    'privacy.cookies_text' => 'The portal uses one cookie, needed to stay signed in, which is deleted when the browser closes. An administrator who ticks “Trust this computer” gets a second cookie, valid for :hours hours, so as not to enter their app code again. No analytics or advertising cookie is used.',
     'admin.erased_on' => 'Data erased on :date',
     'admin.erased' => 'Data erased',
     'audit.action.account_anonymized' => 'Account anonymised (retention period over)',

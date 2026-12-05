@@ -7,7 +7,7 @@ use App\Core\Database;
 
 /**
  * Ordinateurs de confiance de la double authentification : la personne a coché « Faire
- * confiance à cet ordinateur » ; pendant security.trusted_device_days jours, ce navigateur
+ * confiance à cet ordinateur » ; pendant security.trusted_device_hours heures, ce navigateur
  * n'a plus à saisir le code de l'application (le mot de passe reste demandé).
  *
  * Le navigateur garde un jeton aléatoire dans un cookie ; la base n'en garde que l'empreinte
@@ -17,12 +17,12 @@ use App\Core\Database;
 final class TrustedDevice
 {
     /** Enregistre l'ordinateur et renvoie le jeton à placer dans le cookie. */
-    public static function create(int $userId, int $days): string
+    public static function create(int $userId, int $hours): string
     {
         $token = bin2hex(random_bytes(32));
         Database::query(
-            'INSERT INTO trusted_devices (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL ? DAY)',
-            [$userId, self::hash($token), $days]
+            'INSERT INTO trusted_devices (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL ? HOUR)',
+            [$userId, self::hash($token), $hours]
         );
         return $token;
     }

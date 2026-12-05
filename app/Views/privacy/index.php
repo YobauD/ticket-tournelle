@@ -78,6 +78,6 @@ $email = filter_var($dpo, FILTER_VALIDATE_EMAIL) !== false;
 
     <section class="card">
         <h2><?= e(t('privacy.cookies_title')) ?></h2>
-        <p><?= e(t('privacy.cookies_text', ['days' => (int) \App\Core\Config::get('security.trusted_device_days', 30)])) ?></p>
+        <p><?= e(t('privacy.cookies_text', ['hours' => (int) \App\Core\Config::get('security.trusted_device_hours', 48)])) ?></p>
     </section>
 </div>
