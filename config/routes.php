@@ -47,6 +47,7 @@ return [
     ['GET',  '/account',          [AccountController::class, 'show'],           ALL],
     ['POST', '/account',          [AccountController::class, 'updatePassword'], ALL],
     ['POST', '/account/email',    [AccountController::class, 'updateEmail'],    ALL],
+    ['POST', '/account/lang',     [AccountController::class, 'updateLang'],     ALL],   // langue de l'interface et des e-mails
     ['POST', '/account/email/resend', [AccountController::class, 'resendConfirmation'], ALL],
     ['POST', '/account/trusted-devices/forget', [AccountController::class, 'forgetDevices'], ADMIN],   // A2F : ordinateurs de confiance
     ['GET',  '/account/email/confirm', [AccountController::class, 'showConfirmEmail'], null],   // lien reçu par e-mail : page à un bouton

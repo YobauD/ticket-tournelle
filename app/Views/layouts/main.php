@@ -17,8 +17,6 @@ $user = Auth::user();
 // Demandes « mot de passe oublié » qu'un administrateur peut traiter : pastille sur « Administration »
 $pendingRequests = Auth::isAdmin() ? PasswordRequest::countFor($user) : 0;
 
-// Pas encore d'adresse e-mail confirmée : ni notifications ni lien « mot de passe oublié »
-$emailMissing = $user !== null && $user['email'] === null && (int) $user['must_change_password'] === 0;
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 // Entrée de menu à surligner. Un technicien qui ouvre un ticket vient de la file d'attente.
@@ -30,6 +28,7 @@ $active = match (true) {
     Auth::isStaff() && preg_match('#/tickets/\d+#', $path) === 1            => '/queue',
     str_starts_with($path, url('/tickets'))                                  => '/tickets',
     str_starts_with($path, url('/privacy'))                                  => '/privacy',
+    str_starts_with($path, url('/account'))                                  => '/account',
     default                                                                  => '',
 };
 
@@ -39,6 +38,7 @@ $menu = [
     ['/queue',       'nav.queue',      ['technician', 'admin', 'superadmin']],
     ['/stats',       'nav.stats',      ['direction', 'admin', 'superadmin']],
     ['/admin/users', 'nav.admin',      ['admin', 'superadmin']],
+    ['/account',     'nav.account',    ['user', 'direction', 'technician', 'admin', 'superadmin']],
 ];
 ?>
 <!DOCTYPE html>
@@ -93,7 +93,7 @@ $menu = [
                 <?php if ($user === null): ?>
                     <a class="btn btn-primary" href="<?= e(url('/login')) ?>"><?= e(t('auth.submit')) ?></a>
                 <?php else: ?>
-                <a class="user-chip" href="<?= e(url('/account')) ?>" title="<?= e(t('account.title')) ?>">
+                <a class="user-chip" href="<?= e(url('/account')) ?>" title="<?= e(t('account.title')) ?>" <?= $active === '/account' ? 'aria-current="page"' : '' ?>>
                     <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($user['first_name'], 0, 1) . mb_substr($user['last_name'], 0, 1))) ?></span>
                     <span class="user-chip-text">
                         <strong><?= e(person($user)) ?></strong>
@@ -112,12 +112,6 @@ $menu = [
 
 <main class="page" id="main">
     <?= View::render('partials/flash') ?>
-    <?php if ($emailMissing && $active !== '/account'): ?>
-        <div class="alert alert-action" role="status">
-            <?= e(t('account.banner_no_email')) ?>
-            <a href="<?= e(url('/account#email')) ?>"><?= e(t('account.banner_link')) ?></a>
-        </div>
-    <?php endif; ?>
     <?= $content ?>
 </main>
 <footer class="site-foot">
