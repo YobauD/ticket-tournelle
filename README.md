@@ -46,6 +46,7 @@ ticket-tournelle/
 │                           migration_role_direction.sql (rôle Direction, pour une base existante),
 │                           migration_statut_annule.sql (statut « Annulé », pour une base existante),
 │                           migration_a2f.sql (double authentification des administrateurs, pour une base existante),
+│                           migration_appareils_confiance.sql (« Faire confiance à cet ordinateur », pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
 │                           backup.sh, test_assistant.php,
@@ -224,6 +225,13 @@ n'est pas saisie par l'administrateur : chaque personne la choisit et la confirm
 - Le jour où la connexion par l'ENT sera possible (contrainte C1), l'identifiant pourra être
   celui de l'ENT.
 
+### Mon compte
+
+Entrée du menu pour tous les rôles (`/account`) : informations du compte, langue (interface à
+chaque connexion et e-mails reçus), mot de passe, adresse e-mail avec son état (confirmée, en
+attente avec « Renvoyer le lien », ou absente), et pour les administrateurs la double
+authentification et leurs ordinateurs de confiance.
+
 ### Adresse e-mail
 
 - **Première connexion** : avec le mot de passe provisoire remis par l'administrateur, la
@@ -233,7 +241,8 @@ n'est pas saisie par l'administrateur : chaque personne la choisit et la confirm
   envoyer les e-mails chez un inconnu, et une messagerie ou un antivirus qui ouvre les liens pour
   les analyser ne confirme rien à la place de la personne.
 - **Usage** : notifications des tickets et lien « mot de passe oublié ». Tant qu'aucune adresse
-  n'est confirmée, aucun e-mail n'est envoyé à la personne et un bandeau l'invite à en ajouter une.
+  n'est confirmée, aucun e-mail n'est envoyé à la personne ; « Mon compte » le lui explique, sans
+  bandeau permanent sur les autres pages.
 - **Changement** : dans « Mon compte », avec le mot de passe actuel et un nouveau lien de
   confirmation. L'ancienne adresse est prévenue du changement.
 - **Domaines** : `security.email_domains` peut restreindre les adresses acceptées, par exemple
@@ -403,8 +412,17 @@ administrateur (Comptes > « Réinitialiser l'A2F ») ; pour le superadministrat
 relancer `scripts/superadmin.php` sur le serveur. Le secret est gardé en clair dans la base
 (il faut pouvoir recalculer les codes) : la base ne doit être accessible qu'au serveur.
 
+**Faire confiance à cet ordinateur** : sur la page du code, une case évite de ressaisir le code
+sur cet ordinateur pendant 48 heures (`security.trusted_device_hours`) ; le mot de passe reste
+demandé. Le navigateur garde un jeton aléatoire dans un cookie `TTDEVICE` (HttpOnly, Secure en
+HTTPS, SameSite=Strict) ; la base n'en garde que l'empreinte SHA-256 (`trusted_devices`). Les
+ordinateurs de confiance d'un compte sont oubliés à chaque changement de mot de passe et à la
+réinitialisation de sa double authentification ; la personne peut aussi les oublier tous depuis
+« Mon compte ». La purge de nuit supprime ceux qui ont expiré. À ne pas cocher sur un poste partagé.
+
 **Base créée avant la double authentification** : importer une fois `database/migration_a2f.sql`.
-Sans elle, les administrateurs ne peuvent plus se connecter.
+Sans elle, les administrateurs ne peuvent plus se connecter. Puis `database/migration_appareils_confiance.sql`
+pour la case « Faire confiance à cet ordinateur ».
 
 ## Données personnelles (RGPD)
 
@@ -428,6 +446,7 @@ la page renvoie vers la direction du lycée.
 | Comptes désactivés | 12 mois après la désactivation | anonymisés : nom, identifiant, adresse e-mail et fonction effacés, mot de passe inutilisable |
 | Demandes de mot de passe traitées ou ignorées | 3 mois | supprimées (celles en attente restent) |
 | Liens envoyés par e-mail | 7 jours après utilisation ou expiration | supprimés |
+| Ordinateurs de confiance (A2F) | 48 heures après leur enregistrement | supprimés |
 | Fichiers déposés sans ticket | 1 jour | supprimés |
 | `storage/logs/mail.log` (pilote `log`) | 30 jours | e-mails retirés du fichier |
 

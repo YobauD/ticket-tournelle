@@ -32,6 +32,7 @@ $labels = [
     'audit_logs'        => "lignes du journal d'administration supprimées",
     'audit_ips'         => 'adresses IP effacées du journal',
     'email_tokens'      => 'liens e-mail périmés supprimés',
+    'trusted_devices'   => 'ordinateurs de confiance expirés supprimés',
     'password_requests' => 'demandes de mot de passe traitées supprimées',
     'closed_tickets'    => 'tickets clôturés supprimés (avec échanges et pièces jointes)',
     'disabled_accounts' => 'comptes désactivés anonymisés',

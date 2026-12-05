@@ -205,6 +205,7 @@ final class User
               WHERE id = ?',
             [$hash, (int) $mustChange, $id]
         );
+        TrustedDevice::forgetAll($id);   // le code de l'application sera redemandé partout
     }
 
     // ------------------------------------------------------------------
@@ -234,10 +235,11 @@ final class User
 
     /**
      * Téléphone perdu ou changé : l'application sera à configurer de nouveau à la prochaine
-     * connexion. Les sessions ouvertes du compte sont fermées.
+     * connexion. Les sessions ouvertes du compte sont fermées, ses ordinateurs de confiance oubliés.
      */
     public static function resetTotp(int $id): void
     {
+        TrustedDevice::forgetAll($id);
         Database::query(
             'UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL,
                               session_version = session_version + 1
