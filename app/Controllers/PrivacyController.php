@@ -28,6 +28,7 @@ final class PrivacyController extends Controller
                 'disabled_accounts' => t('privacy.months_after_disable', ['n' => $r('disabled_accounts_months')]),
                 'password_requests' => t('privacy.months', ['n' => $r('password_requests_months')]),
                 'email_tokens'      => t('privacy.days_after_use', ['n' => $r('email_tokens_days')]),
+                'trusted_devices'   => t('privacy.days', ['n' => (int) Config::get('security.trusted_device_days', 30)]),
             ],
         ]);
     }

@@ -127,6 +127,10 @@ final class AuthController extends Controller
             Log::write('mfa_enabled', 'user:' . $id, null, $id);
         }
         Auth::open(User::find($id) ?? $user, true);
+        if ($this->input('trust') === '1') {
+            Auth::trustThisDevice($id);
+            Log::write('mfa_device_trusted', 'user:' . $id, Config::get('security.trusted_device_days', 30) . ' jours');
+        }
         if ($setup) {
             Session::flash('success', t('mfa.enabled'));
         }

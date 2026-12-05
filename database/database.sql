@@ -16,7 +16,7 @@ USE ticket_tournelle;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS logs, email_tokens, password_requests, ticket_attachments, ticket_history, ticket_comments,
+DROP TABLE IF EXISTS logs, trusted_devices, email_tokens, password_requests, ticket_attachments, ticket_history, ticket_comments,
                      tickets, status, priorities, locations, categories, users, job_titles, roles;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -258,6 +258,20 @@ CREATE TABLE email_tokens (
     UNIQUE KEY uq_email_tokens_hash (token_hash),
     KEY idx_email_tokens_user (user_id, purpose, used_at),
     CONSTRAINT fk_email_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Ordinateurs de confiance de la double authentification (« Faire confiance à cet ordinateur »).
+CREATE TABLE trusted_devices (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    token_hash   CHAR(64)     NOT NULL,          -- empreinte SHA-256 du jeton gardé dans le cookie
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at   DATETIME     NOT NULL,
+    last_used_at DATETIME     NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_trusted_devices_hash (token_hash),
+    KEY idx_trusted_devices_user (user_id, expires_at),
+    CONSTRAINT fk_trusted_devices_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

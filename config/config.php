@@ -45,6 +45,7 @@ $config = [
         'reset_link_minutes'   => 60,    // validité d'un lien « nouveau mot de passe »
         'reset_links_per_hour' => 3,     // liens envoyés au plus par heure pour un même compte
         'verify_link_hours'    => 48,    // validité d'un lien de confirmation d'adresse
+        'trusted_device_days'  => 30,    // « Faire confiance à cet ordinateur » : code de l'application non redemandé
         // Domaines acceptés pour l'adresse e-mail choisie par la personne, par exemple ['ac-versailles.fr'].
         // Vide : toute adresse. Restreindre garde les e-mails dans l'établissement (§2.3.1).
         'email_domains'        => [],

@@ -5,6 +5,7 @@
  *             et en configuration : $qr (SVG généré par le serveur), $key (clé lisible),
  *             $account, $issuer.
  */
+use App\Core\Config;
 use App\Core\View;
 ?>
 <section class="card auth-card">
@@ -40,6 +41,13 @@ use App\Core\View;
             <label for="code"><?= e(t('mfa.code')) ?></label>
             <input type="text" id="code" name="code" class="mfa-code" inputmode="numeric" pattern="[0-9 ]*"
                    maxlength="7" autocomplete="one-time-code" required autofocus>
+        </div>
+        <div class="field">
+            <label class="check">
+                <input type="checkbox" name="trust" value="1" aria-describedby="trust_hint">
+                <?= e(t('mfa.trust', ['days' => (int) Config::get('security.trusted_device_days', 30)])) ?>
+            </label>
+            <p class="hint" id="trust_hint"><?= e(t('mfa.trust_hint')) ?></p>
         </div>
         <button class="btn btn-primary btn-block" type="submit"><?= e(t($setup ? 'mfa.submit_setup' : 'mfa.submit')) ?></button>
     </form>
