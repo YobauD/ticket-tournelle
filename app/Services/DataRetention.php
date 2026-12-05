@@ -30,6 +30,7 @@ final class DataRetention
             'audit_logs'        => self::auditLogs($apply),
             'audit_ips'         => self::auditIps($apply),
             'email_tokens'      => self::emailTokens($apply),
+            'trusted_devices'   => self::trustedDevices($apply),
             'password_requests' => self::passwordRequests($apply),
             'closed_tickets'    => self::closedTickets($apply),
             'disabled_accounts' => self::disabledAccounts($apply),
@@ -116,6 +117,12 @@ final class DataRetention
             'FROM email_tokens WHERE COALESCE(used_at, expires_at) < ?',
             [self::cutoff('email_tokens_days', 'days')]
         );
+    }
+
+    /** Ordinateurs de confiance expirés (security.trusted_device_days après leur enregistrement). */
+    private static function trustedDevices(bool $apply): int
+    {
+        return self::countOrDelete($apply, 'FROM trusted_devices WHERE expires_at < ?', [date('Y-m-d H:i:s')]);
     }
 
     /** Demandes traitées ou ignorées depuis plus de password_requests_months (les demandes en attente restent). */
@@ -235,6 +242,7 @@ final class DataRetention
                     [self::ANONYMOUS_PREFIX . $id, $id]
                 );
                 Database::query('DELETE FROM email_tokens WHERE user_id = ?', [$id]);
+                Database::query('DELETE FROM trusted_devices WHERE user_id = ?', [$id]);
                 Database::query('DELETE FROM password_requests WHERE user_id = ?', [$id]);
             });
             Log::write('account_anonymized', 'user:' . $id);

@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Models\EmailToken;
 use App\Models\Log;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Services\Notifier;
 
@@ -204,6 +205,17 @@ final class AccountController extends Controller
         return null;
     }
 
+    /** « Ne plus faire confiance à ces ordinateurs » : le code de l'application sera redemandé partout. */
+    public function forgetDevices(): void
+    {
+        $id        = (int) Auth::id();
+        $forgotten = TrustedDevice::forgetAll($id);
+        Auth::forgetTrustedCookie();
+        Log::write('mfa_devices_forgotten', 'user:' . $id, (string) $forgotten);
+        Session::flash('success', t('account.trusted_forgotten'));
+        $this->redirect('/account#mfa');
+    }
+
     private function renderAccount(array $errors, array $old): void
     {
         $user = Auth::user();
@@ -212,6 +224,7 @@ final class AccountController extends Controller
             'errors'  => $errors,
             'old'     => $old,
             'pending' => EmailToken::pendingVerification((int) $user['id']),
+            'trusted' => User::requiresSecondFactor($user) ? TrustedDevice::countFor((int) $user['id']) : null,
         ]);
     }
 }

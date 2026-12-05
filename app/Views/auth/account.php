@@ -4,7 +4,8 @@
  * À la première connexion (mot de passe provisoire), un seul formulaire : nouveau mot de passe
  * et adresse e-mail. Ensuite, deux sections : mot de passe, et adresse e-mail.
  * Variables : $errors (champ => message), $old (saisie précédente), $pending (adresse en attente
- * de confirmation, ou null).
+ * de confirmation, ou null), $trusted (nombre d'ordinateurs de confiance, null si le compte n'a
+ * pas de double authentification).
  */
 use App\Core\Auth;
 use App\Core\Config;
@@ -128,5 +129,19 @@ $emailValue = $old['email'] ?? ($user['email'] ?? $pending ?? '');
                 <button class="btn" type="submit"><?= e(t('account.send_confirmation')) ?></button>
             </form>
         </section>
+
+        <?php if ($trusted !== null && $user['totp_enabled_at'] !== null): ?>
+            <section class="card" id="mfa">
+                <h2><?= e(t('account.mfa_title')) ?></h2>
+                <p><?= e(t('account.mfa_on', ['date' => dt($user['totp_enabled_at'])])) ?></p>
+                <p class="hint"><?= e(t($trusted === 0 ? 'account.trusted_none' : 'account.trusted_count', ['count' => $trusted])) ?></p>
+                <?php if ($trusted > 0): ?>
+                    <form method="post" action="<?= e(url('/account/trusted-devices/forget')) ?>">
+                        <?= csrf_field() ?>
+                        <button class="btn" type="submit"><?= e(t('account.trusted_forget')) ?></button>
+                    </form>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
     <?php endif; ?>
 </div>

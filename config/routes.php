@@ -48,6 +48,7 @@ return [
     ['POST', '/account',          [AccountController::class, 'updatePassword'], ALL],
     ['POST', '/account/email',    [AccountController::class, 'updateEmail'],    ALL],
     ['POST', '/account/email/resend', [AccountController::class, 'resendConfirmation'], ALL],
+    ['POST', '/account/trusted-devices/forget', [AccountController::class, 'forgetDevices'], ADMIN],   // A2F : ordinateurs de confiance
     ['GET',  '/account/email/confirm', [AccountController::class, 'showConfirmEmail'], null],   // lien reçu par e-mail : page à un bouton
     ['POST', '/account/email/confirm', [AccountController::class, 'confirmEmail'],     null],   // le bouton confirme
 
