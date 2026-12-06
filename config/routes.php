@@ -91,6 +91,7 @@ return [
     ['POST', '/admin/locations',       [ReferenceController::class, 'storeLocation'],  ADMIN],
     ['POST', '/admin/locations/{id}',  [ReferenceController::class, 'updateLocation'], ADMIN],
     ['POST', '/admin/locations/{id}/merge', [ReferenceController::class, 'mergeLocation'], ADMIN],
+    ['POST', '/admin/locations/aliases/{id}/delete', [ReferenceController::class, 'deleteLocationAlias'], ADMIN],   // appellation reconnue
 
     ['GET',  '/admin/titles',          [ReferenceController::class, 'jobTitles'],      ADMIN],
     ['POST', '/admin/titles',          [ReferenceController::class, 'storeJobTitle'],  ADMIN],

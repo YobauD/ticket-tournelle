@@ -152,10 +152,20 @@ final class ReferenceController extends Controller
         Log::write(
             'location_merged',
             'location:' . $target['id'],
-            sprintf('« %s » -> « %s » : %d ticket(s)', $source['name'], $target['name'], $moved)
+            sprintf('« %s » -> « %s » : %d ticket(s), nom gardé comme appellation', $source['name'], $target['name'], $moved)
         );
 
         Session::flash('success', t('ref.location_merged', ['from' => $source['name'], 'to' => $target['name'], 'count' => $moved]));
+        $this->redirect('/admin/locations');
+    }
+
+    /** Retire une appellation reconnue (fusion faite par erreur). */
+    public function deleteLocationAlias(int $id): void
+    {
+        $alias = Location::findAlias($id) ?? View::abort(404);
+        Location::deleteAlias($id);
+        Log::write('location_alias_removed', 'location:' . $alias['location_id'], sprintf('« %s » ne mène plus à « %s »', $alias['name'], $alias['location_name']));
+        Session::flash('success', t('ref.alias_removed', ['name' => $alias['name'], 'room' => $alias['location_name']]));
         $this->redirect('/admin/locations');
     }
 
@@ -240,8 +250,12 @@ final class ReferenceController extends Controller
         if ($length < Location::MIN_LENGTH || $length > Location::MAX_LENGTH || Location::key($name) === '') {
             return ['name' => t('ref.error.location_name')];
         }
-        if (Location::nameTaken($name, $exceptId)) {
-            return ['name' => t('ref.error.location_taken')];
+        $existing = Location::match($name);
+        if ($existing !== null && (int) $existing['id'] !== ($exceptId ?? 0)) {
+            // Nom déjà reconnu comme appellation d'un autre lieu (fusion) : le dire, plutôt qu'un doublon
+            return ['name' => isset($existing['alias'])
+                ? t('ref.error.location_alias', ['name' => $existing['alias'], 'room' => $existing['name']])
+                : t('ref.error.location_taken')];
         }
         return [];
     }
@@ -276,6 +290,7 @@ final class ReferenceController extends Controller
         $this->render('admin/locations', [
             'title'      => t('nav.locations'),
             'locations'  => Location::allWithCounts(),
+            'aliases'    => Location::aliasesByLocation(),
             'unverified' => Location::countUnverified(),
             'old'        => $old,
             'errors'     => $errors,

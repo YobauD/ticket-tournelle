@@ -89,7 +89,11 @@ final class Location
         return str_replace(' ', '', $key);
     }
 
-    /** Lieu existant correspondant à une saisie (actif ou non), ou null. */
+    /**
+     * Lieu existant correspondant à une saisie (actif ou non), ou null : par son nom, sinon par
+     * une appellation reconnue (le nom d'un lieu fusionné dans celui-ci). Dans ce second cas, le
+     * lieu renvoyé porte 'alias' = l'appellation trouvée.
+     */
     public static function match(string $name): ?array
     {
         $key = self::key($name);
@@ -103,7 +107,35 @@ final class Location
                 return $location;
             }
         }
-        return null;
+        $alias = Database::query(
+            'SELECT l.*, a.name AS alias FROM location_aliases a JOIN locations l ON l.id = a.location_id WHERE a.alias_key = ?',
+            [$key]
+        )->fetch();
+        return $alias ?: null;
+    }
+
+    /** Appellations reconnues, regroupées par lieu : [id du lieu => [['id', 'name'], ...]]. */
+    public static function aliasesByLocation(): array
+    {
+        $grouped = [];
+        foreach (Database::query('SELECT id, location_id, name FROM location_aliases ORDER BY name')->fetchAll() as $alias) {
+            $grouped[(int) $alias['location_id']][] = $alias;
+        }
+        return $grouped;
+    }
+
+    public static function findAlias(int $id): ?array
+    {
+        return Database::query(
+            'SELECT a.*, l.name AS location_name FROM location_aliases a JOIN locations l ON l.id = a.location_id WHERE a.id = ?',
+            [$id]
+        )->fetch() ?: null;
+    }
+
+    /** L'appellation n'est plus reconnue : une nouvelle saisie de ce nom redeviendra un lieu à vérifier. */
+    public static function deleteAlias(int $id): void
+    {
+        Database::query('DELETE FROM location_aliases WHERE id = ?', [$id]);
     }
 
     /**
@@ -162,6 +194,8 @@ final class Location
             'UPDATE locations SET name = ?, is_active = ?, is_verified = 1 WHERE id = ?',
             [self::clean($name), (int) $isActive, $id]
         );
+        // Renommé avec l'une de ses appellations : elle devient son nom, elle n'a plus lieu d'être
+        Database::query('DELETE FROM location_aliases WHERE location_id = ? AND alias_key = ?', [$id, self::key($name)]);
     }
 
     /**
@@ -177,6 +211,16 @@ final class Location
                 'UPDATE tickets SET location_id = ? WHERE location_id = ?',
                 [$targetId, $sourceId]
             )->rowCount();
+            // Le nom du lieu fusionné, et ses propres appellations, mènent désormais au lieu cible :
+            // la prochaine saisie de « Salle des profs » retrouve directement « Salle des professeurs »
+            $source = Database::query('SELECT name FROM locations WHERE id = ?', [$sourceId])->fetchColumn();
+            Database::query('UPDATE location_aliases SET location_id = ? WHERE location_id = ?', [$targetId, $sourceId]);
+            if ($source !== false && self::key((string) $source) !== '') {
+                Database::query(
+                    'INSERT IGNORE INTO location_aliases (location_id, name, alias_key) VALUES (?, ?, ?)',
+                    [$targetId, (string) $source, self::key((string) $source)]
+                );
+            }
             Database::query('DELETE FROM locations WHERE id = ?', [$sourceId]);
             return $moved;
         });

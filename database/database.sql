@@ -17,7 +17,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS logs, trusted_devices, email_tokens, password_requests, ticket_attachments, ticket_history, ticket_comments,
-                     tickets, status, priorities, locations, categories, users, job_titles, roles;
+                     tickets, status, priorities, location_aliases, locations, categories, users, job_titles, roles;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -70,6 +70,19 @@ CREATE TABLE locations (
     created_at   DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_locations_name (name)
+) ENGINE=InnoDB;
+
+-- Appellations reconnues : nom d'un lieu fusionné dans un autre (« Salle des profs » ->
+-- « Salle des professeurs »). Une saisie qui donne la même clé retrouve directement le lieu.
+CREATE TABLE location_aliases (
+    id           INT UNSIGNED      NOT NULL AUTO_INCREMENT,
+    location_id  SMALLINT UNSIGNED NOT NULL,
+    name         VARCHAR(80)       NOT NULL,          -- nom tel qu'il était, pour l'affichage
+    alias_key    VARCHAR(80)       NOT NULL,          -- Location::key() de ce nom
+    created_at   DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_location_aliases_key (alias_key),
+    CONSTRAINT fk_location_aliases_location FOREIGN KEY (location_id) REFERENCES locations (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Priorités et délais SLA associés (en heures calendaires).

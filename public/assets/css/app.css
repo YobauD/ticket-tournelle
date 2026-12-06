@@ -797,3 +797,10 @@ html:not(.js) .topbar-inner { flex-wrap: wrap; }
     .sheet:last-of-type { break-after: auto; page-break-after: auto; }
     .coupon-password { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* --- Lieux : appellations reconnues (noms de lieux fusionnés) ----------------------------- */
+.aliases { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: 0.375rem; }
+.aliases .row-meta { display: inline; }
+.alias { display: inline-flex; align-items: center; gap: 0.125rem; margin: 0; padding: 0 0 0 0.5rem; border: 1px solid var(--line); border-radius: 99px; background: var(--canvas); font-size: 0.8125rem; }
+.alias-remove { min-width: 1.75rem; min-height: 1.75rem; border: 0; background: none; color: var(--muted); font-size: 1rem; line-height: 1; cursor: pointer; border-radius: 99px; }
+.alias-remove:hover { color: var(--danger); }
