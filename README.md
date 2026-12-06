@@ -225,6 +225,13 @@ n'est pas saisie par l'administrateur : chaque personne la choisit et la confirm
 - Le jour où la connexion par l'ENT sera possible (contrainte C1), l'identifiant pourra être
   celui de l'ENT.
 
+### Mon compte
+
+Entrée du menu pour tous les rôles (`/account`) : informations du compte, langue (interface à
+chaque connexion et e-mails reçus), mot de passe, adresse e-mail avec son état (confirmée, en
+attente avec « Renvoyer le lien », ou absente), et pour les administrateurs la double
+authentification et leurs ordinateurs de confiance.
+
 ### Adresse e-mail
 
 - **Première connexion** : avec le mot de passe provisoire remis par l'administrateur, la
@@ -234,7 +241,8 @@ n'est pas saisie par l'administrateur : chaque personne la choisit et la confirm
   envoyer les e-mails chez un inconnu, et une messagerie ou un antivirus qui ouvre les liens pour
   les analyser ne confirme rien à la place de la personne.
 - **Usage** : notifications des tickets et lien « mot de passe oublié ». Tant qu'aucune adresse
-  n'est confirmée, aucun e-mail n'est envoyé à la personne et un bandeau l'invite à en ajouter une.
+  n'est confirmée, aucun e-mail n'est envoyé à la personne ; « Mon compte » le lui explique, sans
+  bandeau permanent sur les autres pages.
 - **Changement** : dans « Mon compte », avec le mot de passe actuel et un nouveau lien de
   confirmation. L'ancienne adresse est prévenue du changement.
 - **Domaines** : `security.email_domains` peut restreindre les adresses acceptées, par exemple

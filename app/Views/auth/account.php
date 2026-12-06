@@ -1,14 +1,16 @@
 <?php
 /**
- * Mon compte : informations, mot de passe et adresse e-mail.
+ * Mon compte, pour tous les rôles : informations, langue, mot de passe, adresse e-mail (et sa
+ * confirmation), double authentification pour les administrateurs.
  * À la première connexion (mot de passe provisoire), un seul formulaire : nouveau mot de passe
- * et adresse e-mail. Ensuite, deux sections : mot de passe, et adresse e-mail.
+ * et adresse e-mail ; la langue reste réglable.
  * Variables : $errors (champ => message), $old (saisie précédente), $pending (adresse en attente
  * de confirmation, ou null), $trusted (nombre d'ordinateurs de confiance, null si le compte n'a
  * pas de double authentification).
  */
 use App\Core\Auth;
 use App\Core\Config;
+use App\Core\Lang;
 
 $user      = Auth::user();
 $min       = Config::get('security.password_min_length');
@@ -46,15 +48,29 @@ $emailValue = $old['email'] ?? ($user['email'] ?? $pending ?? '');
                 <?php else: ?>
                     <span class="muted"><?= e(t('account.no_email')) ?></span>
                 <?php endif; ?>
-                <?php if ($pending !== null): ?>
-                    <span class="row-meta"><?= e(t('account.pending', ['email' => $pending])) ?></span>
-                <?php endif; ?>
             </dd>
             <dt><?= e(t('user.job_title')) ?></dt>
             <dd><?= $user['job_title_id'] !== null ? e(label($user, 'job_title')) : '<span class="muted">' . e(t('admin.no_title_short')) . '</span>' ?></dd>
             <dt><?= e(t('user.role')) ?></dt>
             <dd><?= e(label($user, 'role')) ?></dd>
         </dl>
+    </section>
+
+    <section class="card" id="lang">
+        <h2><?= e(t('account.lang_title')) ?></h2>
+        <form method="post" action="<?= e(url('/account/lang')) ?>">
+            <?= csrf_field() ?>
+            <div class="field">
+                <label for="account_lang"><?= e(t('account.lang_label')) ?></label>
+                <select id="account_lang" name="lang" aria-describedby="account_lang_hint">
+                    <?php foreach (Lang::supported() as $code): ?>
+                        <option value="<?= e($code) ?>" <?= $code === $user['lang'] ? 'selected' : '' ?>><?= e(t('lang.' . $code)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="hint" id="account_lang_hint"><?= e(t('account.lang_hint')) ?></p>
+            </div>
+            <button class="btn" type="submit"><?= e(t('form.save')) ?></button>
+        </form>
     </section>
 
     <section class="card">
@@ -102,6 +118,13 @@ $emailValue = $old['email'] ?? ($user['email'] ?? $pending ?? '');
             <h2><?= e(t('account.email_title')) ?></h2>
             <p class="hint"><?= e(t('account.email_hint', ['hours' => $hours])) ?>
                 <a href="<?= e(url('/privacy')) ?>"><?= e(t('privacy.more')) ?></a></p>
+
+            <?php if ($user['email'] !== null): ?>
+                <p><?= e(t('account.email_current')) ?> <strong><?= e($user['email']) ?></strong>
+                    <span class="tag tag-ok"><?= e(t('account.email_verified')) ?></span></p>
+            <?php elseif ($pending === null): ?>
+                <div class="alert alert-info" role="status"><?= e(t('account.no_email_long')) ?></div>
+            <?php endif; ?>
 
             <?php if ($pending !== null): ?>
                 <div class="alert alert-info" role="status">

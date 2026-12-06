@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Config;
 use App\Core\Controller;
+use App\Core\Lang;
 use App\Core\Session;
 use App\Models\EmailToken;
 use App\Models\Log;
@@ -205,6 +206,20 @@ final class AccountController extends Controller
         return null;
     }
 
+    /** Langue préférée : celle de l'interface, reprise à chaque connexion, et celle des e-mails reçus. */
+    public function updateLang(): void
+    {
+        $lang = $this->input('lang');
+        if (!Lang::isSupported($lang)) {
+            Session::flash('error', t('account.lang_invalid'));
+            $this->redirect('/account#lang');
+        }
+        User::setLang((int) Auth::id(), $lang);
+        Lang::set($lang);
+        Session::flash('success', t('account.lang_saved'));
+        $this->redirect('/account#lang');
+    }
+
     /** « Ne plus faire confiance à ces ordinateurs » : le code de l'application sera redemandé partout. */
     public function forgetDevices(): void
     {
@@ -218,12 +233,16 @@ final class AccountController extends Controller
 
     private function renderAccount(array $errors, array $old): void
     {
-        $user = Auth::user();
+        $user    = Auth::user();
+        $pending = EmailToken::pendingVerification((int) $user['id']);
+        if ($pending !== null && $pending === $user['email']) {
+            $pending = null;   // lien vers l'adresse déjà confirmée : rien n'attend
+        }
         $this->render('auth/account', [
             'title'   => t('account.title'),
             'errors'  => $errors,
             'old'     => $old,
-            'pending' => EmailToken::pendingVerification((int) $user['id']),
+            'pending' => $pending,
             'trusted' => User::requiresSecondFactor($user) ? TrustedDevice::countFor((int) $user['id']) : null,
         ]);
     }
