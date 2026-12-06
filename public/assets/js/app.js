@@ -117,6 +117,15 @@
     });
 
     /* ------------------------------------------------------------------
+       5 ter. Bouton « Imprimer » (feuille de coupons)
+       ------------------------------------------------------------------ */
+    document.querySelectorAll('[data-print]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            window.print();
+        });
+    });
+
+    /* ------------------------------------------------------------------
        6. Technicien : le message devient obligatoire selon le statut choisi
        ------------------------------------------------------------------ */
     var statusSelect = document.querySelector('[data-status-select]');

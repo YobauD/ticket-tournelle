@@ -65,7 +65,10 @@ $error = static fn (string $field): string => isset($errors[$field])
         <h1><?= e(t('nav.users')) ?></h1>
         <p class="head-meta"><?= e(t($actor['role_code'] === 'superadmin' ? 'admin.rights_superadmin' : 'admin.rights_admin')) ?></p>
     </div>
-    <a class="btn btn-primary" href="#new-user"><?= e(t('admin.new_user')) ?></a>
+    <div class="form-actions">
+        <a class="btn" href="<?= e(url('/admin/users/import')) ?>"><?= e(t('import.button')) ?></a>
+        <a class="btn btn-primary" href="#new-user"><?= e(t('admin.new_user')) ?></a>
+    </div>
 </div>
 
 <?php if ($requests !== []): ?>

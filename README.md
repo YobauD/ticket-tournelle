@@ -225,6 +225,29 @@ n'est pas saisie par l'administrateur : chaque personne la choisit et la confirm
 - Le jour où la connexion par l'ENT sera possible (contrainte C1), l'identifiant pourra être
   celui de l'ENT.
 
+### Import de comptes (CSV)
+
+Administration > Utilisateurs > « Importer un fichier CSV » crée plusieurs comptes d'un coup.
+
+1. **Le fichier** : une ligne d'en-tête, puis une ligne par personne ; `nom` et `prenom`
+   obligatoires ; `role` (utilisateur, direction, technicien, administrateur), `fonction`,
+   `identifiant` (sinon prenom.nom), `langue` (fr/en) et `niveau` (technicien : 1 à 3)
+   facultatifs. Un modèle est proposé au téléchargement. Accepté tel qu'Excel l'enregistre :
+   séparateur « ; » ou « , », UTF-8 ou ancien encodage Windows ; 300 lignes et 1 Mo au plus.
+2. **L'aperçu** : chaque ligne est marquée « à créer » ou « refusée », avec la raison (nom
+   manquant, rôle inconnu ou interdit, fonction inconnue, identifiant pris ou en double,
+   langue ou niveau incorrects). Rien n'est créé à cette étape.
+3. **La création** : les lignes valides sont revérifiées puis créées, chacune avec un mot de
+   passe provisoire tiré au hasard, à changer à la première connexion ; une ligne
+   `user_created` par compte au journal (« import CSV »).
+4. **La feuille de coupons** : A4, 8 coupons à découper (nom, identifiant, mot de passe
+   provisoire, adresse du portail et son QR code), à remettre en main propre. Les mots de
+   passe ne sont affichés que sur cette page, une seule fois (`Cache-Control: no-store`) :
+   jamais en session, au journal ni en clair dans la base.
+
+Mêmes règles que la création à la main (`AccountPolicy`) : seul le superadministrateur importe
+des administrateurs, et un superadministrateur ne se crée jamais par import.
+
 ### Mon compte
 
 Entrée du menu pour tous les rôles (`/account`) : informations du compte, langue (interface à
