@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Models\Log;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Services\LoginThrottle;
 
@@ -23,6 +24,9 @@ final class Auth
 
     /** Délai pour saisir le code après le mot de passe (ou pour configurer l'application). */
     private const SECOND_FACTOR_SECONDS = 300;
+
+    /** Cookie d'un ordinateur de confiance (« Faire confiance à cet ordinateur »). */
+    private const TRUSTED_COOKIE = 'TTDEVICE';
 
     /** Mots et motifs refusés dans un mot de passe : les premiers essayés par un attaquant. */
     private const COMMON_WORDS = [
@@ -144,6 +148,11 @@ final class Auth
         }
 
         if (User::requiresSecondFactor($user)) {
+            // Ordinateur de confiance de ce compte : le mot de passe suffit
+            if ($user['totp_enabled_at'] !== null && self::isTrustedDevice((int) $user['id'])) {
+                self::open($user, true, 'ordinateur de confiance');
+                return self::OK;
+            }
             Session::regenerate();
             Session::set('second_factor_user', (int) $user['id']);
             Session::set('second_factor_version', (int) $user['session_version']);
@@ -187,7 +196,7 @@ final class Auth
     }
 
     /** Ouvre la session du compte (mot de passe vérifié, et code de l'application si exigé). */
-    public static function open(array $user, bool $secondFactor): void
+    public static function open(array $user, bool $secondFactor, ?string $how = null): void
     {
         self::forgetSecondFactor();
         Session::regenerate();                       // anti-fixation de session
@@ -198,7 +207,44 @@ final class Auth
         Lang::set($user['lang']);                    // l'interface reprend la langue préférée du compte
         self::$loaded = false;
 
-        Log::write('login_success', 'user:' . $user['id'], $secondFactor ? 'avec double authentification' : null, (int) $user['id']);
+        Log::write('login_success', 'user:' . $user['id'], $secondFactor ? ($how ?? 'avec double authentification') : null, (int) $user['id']);
+    }
+
+    // ------------------------------------------------------------------
+    //  Ordinateur de confiance : cookie HttpOnly à jeton aléatoire, empreinte en base
+    // ------------------------------------------------------------------
+
+    /** Enregistre ce navigateur comme ordinateur de confiance du compte. */
+    public static function trustThisDevice(int $userId): void
+    {
+        $hours = (int) Config::get('security.trusted_device_hours', 48);
+        $token = TrustedDevice::create($userId, $hours);
+        self::setTrustedCookie($token, time() + $hours * 3600);
+    }
+
+    private static function isTrustedDevice(int $userId): bool
+    {
+        $token = $_COOKIE[self::TRUSTED_COOKIE] ?? '';
+        return is_string($token) && $token !== '' && TrustedDevice::isValid($token, $userId);
+    }
+
+    /** Retire le cookie de ce navigateur (les lignes en base sont supprimées à part). */
+    public static function forgetTrustedCookie(): void
+    {
+        if (isset($_COOKIE[self::TRUSTED_COOKIE])) {
+            self::setTrustedCookie('', time() - 3600);
+        }
+    }
+
+    private static function setTrustedCookie(string $value, int $expires): void
+    {
+        setcookie(self::TRUSTED_COOKIE, $value, [
+            'expires'  => $expires,
+            'path'     => '/',
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,       // illisible en JavaScript
+            'samesite' => 'Strict',   // jamais envoyé depuis un autre site
+        ]);
     }
 
     public static function logout(): void

@@ -46,6 +46,7 @@ ticket-tournelle/
 │                           migration_role_direction.sql (rôle Direction, pour une base existante),
 │                           migration_statut_annule.sql (statut « Annulé », pour une base existante),
 │                           migration_a2f.sql (double authentification des administrateurs, pour une base existante),
+│                           migration_appareils_confiance.sql (« Faire confiance à cet ordinateur », pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
 │                           backup.sh, test_assistant.php,
@@ -403,8 +404,17 @@ administrateur (Comptes > « Réinitialiser l'A2F ») ; pour le superadministrat
 relancer `scripts/superadmin.php` sur le serveur. Le secret est gardé en clair dans la base
 (il faut pouvoir recalculer les codes) : la base ne doit être accessible qu'au serveur.
 
+**Faire confiance à cet ordinateur** : sur la page du code, une case évite de ressaisir le code
+sur cet ordinateur pendant 48 heures (`security.trusted_device_hours`) ; le mot de passe reste
+demandé. Le navigateur garde un jeton aléatoire dans un cookie `TTDEVICE` (HttpOnly, Secure en
+HTTPS, SameSite=Strict) ; la base n'en garde que l'empreinte SHA-256 (`trusted_devices`). Les
+ordinateurs de confiance d'un compte sont oubliés à chaque changement de mot de passe et à la
+réinitialisation de sa double authentification ; la personne peut aussi les oublier tous depuis
+« Mon compte ». La purge de nuit supprime ceux qui ont expiré. À ne pas cocher sur un poste partagé.
+
 **Base créée avant la double authentification** : importer une fois `database/migration_a2f.sql`.
-Sans elle, les administrateurs ne peuvent plus se connecter.
+Sans elle, les administrateurs ne peuvent plus se connecter. Puis `database/migration_appareils_confiance.sql`
+pour la case « Faire confiance à cet ordinateur ».
 
 ## Données personnelles (RGPD)
 
@@ -428,6 +438,7 @@ la page renvoie vers la direction du lycée.
 | Comptes désactivés | 12 mois après la désactivation | anonymisés : nom, identifiant, adresse e-mail et fonction effacés, mot de passe inutilisable |
 | Demandes de mot de passe traitées ou ignorées | 3 mois | supprimées (celles en attente restent) |
 | Liens envoyés par e-mail | 7 jours après utilisation ou expiration | supprimés |
+| Ordinateurs de confiance (A2F) | 48 heures après leur enregistrement | supprimés |
 | Fichiers déposés sans ticket | 1 jour | supprimés |
 | `storage/logs/mail.log` (pilote `log`) | 30 jours | e-mails retirés du fichier |
 
