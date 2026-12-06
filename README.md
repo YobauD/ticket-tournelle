@@ -47,6 +47,7 @@ ticket-tournelle/
 │                           migration_statut_annule.sql (statut « Annulé », pour une base existante),
 │                           migration_a2f.sql (double authentification des administrateurs, pour une base existante),
 │                           migration_appareils_confiance.sql (« Faire confiance à cet ordinateur », pour une base existante),
+│                           migration_alias_lieux.sql (fusions de lieux mémorisées, pour une base existante),
 │                           reset_demo_passwords.sql (remet Provisoire-2026A aux comptes de démonstration)
 ├── scripts/                seed.php, auto_close.php, auto_assign.php, overdue_reminder.php, purge.php (RGPD),
 │                           backup.sh, test_assistant.php,
@@ -576,6 +577,16 @@ compteur signale les lieux à vérifier ; l'administrateur :
 - ou les **fusionne** avec un lieu existant (« Salle des profs » dans « Salle des
   professeurs ») : les tickets passent à ce lieu, puis le doublon est supprimé.
 
+**La fusion est mémorisée** : le nom du lieu fusionné devient une *appellation reconnue* du
+lieu cible (table `location_aliases`). La prochaine saisie de « salle des profs » mène
+directement à « Salle des professeurs », sans nouveau lieu à vérifier. Les appellations
+suivent les fusions en chaîne. Elles sont affichées sous le lieu (« Aussi reconnu : … ») ;
+le bouton × en retire une, si la fusion était une erreur. Un nom déjà reconnu ne peut pas
+être donné à un autre lieu ; renommer un lieu avec l'une de ses appellations la retire.
+
+**Base créée avant cette version** : importer une fois `database/migration_alias_lieux.sql`.
+Les fusions faites avant ne sont pas rattrapées.
+
 Un lieu désactivé n'est plus accepté dans les déclarations. Les saisies de lieux, validations
 et fusions sont inscrites au journal d'audit.
 
@@ -602,5 +613,3 @@ Les durées sont en heures calendaires, nuits et week-ends compris.
 - Double authentification étendue aux techniciens.
 - Saisie d'un ticket « pour le compte de » un autre personnel.
 - Statistiques des questions posées à l'assistant sans réponse, pour enrichir la FAQ.
-- Mémoriser les fusions de lieux, pour qu'une saisie déjà fusionnée (« Salle des profs ») soit
-  reconnue directement la fois suivante.

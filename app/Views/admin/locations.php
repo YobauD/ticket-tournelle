@@ -1,7 +1,8 @@
 <?php
 /**
  * Administration : lieux (salles et bureaux).
- * Variables : $locations (avec ticket_count), $unverified (nombre de lieux à vérifier), $old, $errors.
+ * Variables : $locations (avec ticket_count), $aliases (appellations reconnues par lieu),
+ *             $unverified (nombre de lieux à vérifier), $old, $errors.
  *
  * Les lieux saisis par les déclarants arrivent « à vérifier », en tête de liste.
  * Enregistrer une ligne la valide ; « Fusionner » la remplace par un autre lieu.
@@ -59,6 +60,18 @@ usort($targets, static fn (array $a, array $b): int => [-(int) $a['is_verified']
                                 <span class="badge badge-status-pending"><?= e(t('ref.unverified')) ?></span>
                                 <?= e(t('ref.proposed_on', ['date' => dt($location['created_at'])])) ?>
                             </span>
+                        <?php endif; ?>
+                        <?php if (isset($aliases[$lid])): ?>
+                            <div class="aliases">
+                                <span class="row-meta"><?= e(t('ref.aliases')) ?></span>
+                                <?php foreach ($aliases[$lid] as $alias): ?>
+                                    <form class="alias" method="post" action="<?= e(url('/admin/locations/aliases/' . (int) $alias['id'] . '/delete')) ?>">
+                                        <?= csrf_field() ?>
+                                        <span><?= e($alias['name']) ?></span>
+                                        <button class="alias-remove" type="submit" aria-label="<?= e(t('ref.alias_remove', ['name' => $alias['name']])) ?>" title="<?= e(t('ref.alias_remove', ['name' => $alias['name']])) ?>">×</button>
+                                    </form>
+                                <?php endforeach; ?>
+                            </div>
                         <?php endif; ?>
                     </td>
                     <td data-label="<?= e(t('ref.tickets')) ?>"><?= (int) $location['ticket_count'] ?></td>
