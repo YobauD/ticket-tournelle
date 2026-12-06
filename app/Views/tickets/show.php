@@ -171,6 +171,14 @@ $current = array_search($status === 'pending' ? 'in_progress' : $status, $steps,
             </section>
         <?php endif; ?>
 
+        <?php if ($isStaff && $isOwner && $isOpen): ?>
+            <!-- Un membre du support ne traite pas le ticket qu'il a lui-même déclaré -->
+            <section class="card card-action">
+                <h2><?= e(t('tech.own_title')) ?></h2>
+                <p><?= e(t('tech.own_text')) ?></p>
+            </section>
+        <?php endif; ?>
+
         <?php if ($isStaff && ($canTake || ($canChangeStatus && $targets !== []))): ?>
             <!-- Actions du technicien -->
             <section class="card card-action">

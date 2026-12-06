@@ -192,6 +192,8 @@ return [
     'ticket.declared_by'      => 'déclaré le :date par :name',
     'ticket.back_mine'        => 'Retour à mes tickets',
     'ticket.back_queue'       => 'Retour à la file d’attente',
+    'tech.own_title'          => 'Vous avez déclaré ce ticket',
+    'tech.own_text'           => 'Un autre membre du support le prendra en charge : on ne traite pas sa propre demande, pour qu’elle soit toujours vérifiée par quelqu’un d’autre. Vous pouvez la suivre et échanger ici comme tout déclarant.',
     'ticket.rejected_notice'  => 'Ce ticket a été rejeté par le support. Le motif figure dans les échanges ci-dessous.',
     'ticket.cancelled_notice' => 'Cette demande a été annulée par le déclarant. Le motif figure dans les échanges ci-dessous.',
     'ticket.duplicate'        => 'Ce ticket était déjà enregistré : il n’a pas été créé une seconde fois.',

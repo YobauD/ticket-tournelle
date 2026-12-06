@@ -189,6 +189,8 @@ return [
     'ticket.declared_by'      => 'reported on :date by :name',
     'ticket.back_mine'        => 'Back to my tickets',
     'ticket.back_queue'       => 'Back to the queue',
+    'tech.own_title'          => 'You reported this ticket',
+    'tech.own_text'           => 'Another support member will handle it: nobody handles their own request, so that someone else always checks it. You can follow it and reply here like any requester.',
     'ticket.rejected_notice'  => 'Support rejected this ticket. The reason is in the messages below.',
     'ticket.cancelled_notice' => 'The requester cancelled this request. The reason is in the messages below.',
     'ticket.duplicate'        => 'This ticket was already saved: it was not created a second time.',

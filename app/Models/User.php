@@ -121,8 +121,9 @@ final class User
     /**
      * Technicien actif le moins chargé (tickets ouverts qui lui sont affectés) dont le niveau
      * couvre $level ; à égalité, le plus ancien compte. null s'il n'y en a aucun.
+     * $exceptUserId : compte à écarter (le déclarant du ticket, qui ne traite pas son propre ticket).
      */
-    public static function leastBusyTechnician(int $level): ?array
+    public static function leastBusyTechnician(int $level, int $exceptUserId = 0): ?array
     {
         return Database::query(
             "SELECT u.id, u.first_name, u.last_name, COUNT(t.id) AS open_tickets
@@ -130,11 +131,11 @@ final class User
                JOIN roles r ON r.id = u.role_id
                LEFT JOIN tickets t ON t.technician_id = u.id
                      AND t.status_id IN (SELECT id FROM status WHERE code IN ('new', 'in_progress', 'pending'))
-              WHERE r.code = 'technician' AND u.is_active = 1 AND u.tech_level >= ?
+              WHERE r.code = 'technician' AND u.is_active = 1 AND u.tech_level >= ? AND u.id <> ?
               GROUP BY u.id, u.first_name, u.last_name
               ORDER BY open_tickets, u.id
               LIMIT 1",
-            [$level]
+            [$level, $exceptUserId]
         )->fetch() ?: null;
     }
 

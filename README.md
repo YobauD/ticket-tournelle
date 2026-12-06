@@ -191,7 +191,7 @@ Avec `'mail' => ['driver' => 'log']`, les e-mails ne partent pas : ils sont écr
 | Confirmer ou contester la résolution de son ticket | oui | oui | oui | oui | oui |
 | Tableau de bord statistique | non | **oui** | non | oui | oui |
 | Voir tous les tickets, file d'attente | non | non | oui | oui | oui |
-| Prendre en charge, changer le statut, escalader | non | non | selon son niveau | oui | oui |
+| Prendre en charge, changer le statut, escalader | non | non | selon son niveau, sauf ses propres tickets | oui, sauf ses propres tickets | oui, sauf ses propres tickets |
 | Gérer les comptes des enseignants, personnels, direction et techniciens | non | non | non | oui | oui |
 | Créer, modifier, désactiver un administrateur ; réinitialiser son mot de passe | non | non | non | **non** | oui |
 | Gérer un compte superadministrateur | non | non | non | non | non : sur le serveur |
@@ -202,6 +202,11 @@ Le rôle **Direction** sert au pilotage : il donne les statistiques en lecture, 
 d'administration, sans la file d'attente et sans accès aux tickets des autres.
 
 Un technicien de niveau N ne traite que les tickets de niveau de support inférieur ou égal à N.
+
+**Personne ne traite un ticket qu'il a lui-même déclaré** (`Ticket::canHandle()`) : un
+technicien ou un administrateur qui déclare un incident le suit comme tout déclarant, et un
+autre membre du support le prend en charge. Sinon il pourrait le résoudre puis confirmer
+lui-même la résolution. L'attribution automatique ne donne jamais un ticket à son déclarant.
 
 Toutes les règles sur les comptes sont réunies dans `app/Services/AccountPolicy.php`. L'écran
 n'affiche que ce que la personne connectée a le droit de faire, et le serveur refait le contrôle :
