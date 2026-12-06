@@ -36,7 +36,7 @@ $assigned = 0;
 $waiting  = 0;
 
 foreach (Ticket::unassignedFor($minutes) as $ticket) {
-    $technician = User::leastBusyTechnician((int) $ticket['support_level']);
+    $technician = User::leastBusyTechnician((int) $ticket['support_level'], (int) $ticket['user_id']);   // jamais le déclarant
     if ($technician === null) {
         $waiting++; // aucun technicien actif de ce niveau : le rappel d'échéance prendra le relais
         continue;

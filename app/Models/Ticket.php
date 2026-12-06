@@ -448,14 +448,27 @@ final class Ticket
             || (int) $ticket['user_id'] === (int) $user['id'];
     }
 
-    /** Le niveau du technicien doit couvrir le niveau de support du ticket. */
+    /**
+     * Le niveau du technicien doit couvrir le niveau de support du ticket.
+     * Personne ne traite un ticket qu'il a lui-même déclaré (ni prise en charge, ni statut, ni
+     * escalade) : sinon un technicien ou un administrateur pourrait résoudre puis confirmer son
+     * propre ticket, et valider seul son travail.
+     */
     public static function canHandle(array $ticket, array $user): bool
     {
+        if (self::isDeclarant($ticket, $user)) {
+            return false;
+        }
         if (User::hasAdminRights($user)) {
             return true;
         }
         return $user['role_code'] === 'technician'
             && (int) $user['tech_level'] >= (int) $ticket['support_level'];
+    }
+
+    public static function isDeclarant(array $ticket, array $user): bool
+    {
+        return (int) $ticket['user_id'] === (int) $user['id'];
     }
 
     public static function canTake(array $ticket, array $user): bool
