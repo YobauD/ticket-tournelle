@@ -20,6 +20,7 @@ use App\Controllers\ReferenceController;
 use App\Controllers\StatsController;
 use App\Controllers\TechnicianController;
 use App\Controllers\TicketController;
+use App\Controllers\UserImportController;
 
 const ALL   = ['user', 'direction', 'technician', 'admin', 'superadmin'];
 const STAFF = ['technician', 'admin', 'superadmin'];
@@ -75,6 +76,10 @@ return [
     ['POST', '/admin/users',               [AdminController::class, 'storeUser'],     ADMIN],
     ['POST', '/admin/users/{id}',          [AdminController::class, 'updateUser'],    ADMIN],
     ['POST', '/admin/users/{id}/password', [AdminController::class, 'resetPassword'], ADMIN],
+    ['GET',  '/admin/users/import',          [UserImportController::class, 'form'],     ADMIN],   // import CSV
+    ['GET',  '/admin/users/import/template', [UserImportController::class, 'template'], ADMIN],
+    ['POST', '/admin/users/import',          [UserImportController::class, 'preview'],  ADMIN],
+    ['POST', '/admin/users/import/confirm',  [UserImportController::class, 'confirm'],  ADMIN],
     ['POST', '/admin/users/{id}/mfa',      [AdminController::class, 'resetMfa'],      ADMIN],   // téléphone perdu (A2F)
     ['POST', '/admin/users/{id}/identity', [AdminController::class, 'updateIdentity'], ADMIN],   // identifiant et e-mail
     ['POST', '/admin/password-requests/{id}/dismiss', [AdminController::class, 'dismissRequest'], ADMIN],
